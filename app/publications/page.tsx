@@ -22,7 +22,7 @@ This research focuses on a widely used and continuously evolving robotic arm, de
 In the real-world scenario, inverse kinematics is applied for the robot's movement mechanism, while gradient descent algorithms are used for the virtual model. Forward kinematics using homogeneous transformation matrices has been employed to verify the accuracy of the robotic arm's movements. VR headsets and controllers are used to direct the virtual control of the robotic arm.
 
 The goal of this study is to develop integrated systems that enable control of real-world operations via remote observation, addressing challenges such as prototyping costs and safety risks. By offering an innovative approach to robotic arm control through VR integration, this work contributes to the advancement of Industry 4.0 technologies.`,
-    pdfUrl: "https://www.ceai.srait.ro/index.php?journal=ceai&page=article&op=viewFile&path[]=9592&path[]=1797",
+    pdfUrl: "/papers/ceai_paper.pdf",
     links: [
         {
             label: "CEAI Journal",
@@ -55,7 +55,6 @@ export default function PublicationsPage() {
     const [pdfOpen, setPdfOpen] = useState(false)
     const [copied, setCopied] = useState(false)
     const [pdfLoading, setPdfLoading] = useState(true)
-    const [pdfError, setPdfError] = useState(false)
     const pdfRef = useRef<HTMLDivElement>(null)
 
     const handleCopyAbstract = () => {
@@ -295,18 +294,10 @@ export default function PublicationsPage() {
                                 const opening = !pdfOpen
                                 setPdfOpen(opening)
                                 setPdfLoading(true)
-                                setPdfError(false)
                                 if (opening) {
                                     setTimeout(() => {
                                         pdfRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
                                     }, 100)
-                                    // X-Frame-Options engelinde onLoad tetiklenir ama iframe boş kalır
-                                    setTimeout(() => {
-                                        setPdfLoading(prev => {
-                                            if (prev) { setPdfError(true); return false }
-                                            return prev
-                                        })
-                                    }, 8000)
                                 }
                             }}
                             className="flex items-center gap-3 px-5 py-3 border-2 transition-all duration-200 relative"
@@ -386,7 +377,7 @@ export default function PublicationsPage() {
                             </span>
                         </div>
                         <button
-                            onClick={() => { setPdfOpen(false); setPdfLoading(true); setPdfError(false) }}
+                            onClick={() => { setPdfOpen(false); setPdfLoading(true) }}
                             className="material-symbols-outlined text-lg transition-colors"
                             style={{ color: 'rgba(156,163,175,0.4)' }}
                             onMouseEnter={e => (e.currentTarget.style.color = 'var(--neon-pink)')}
@@ -397,7 +388,7 @@ export default function PublicationsPage() {
                     </div>
                     <div className="relative w-full" style={{ height: '80vh', backgroundColor: '#1a1a2e' }}>
                         {/* Loading overlay */}
-                        {pdfLoading && !pdfError && (
+                        {pdfLoading && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10"
                                  style={{ backgroundColor: '#1a1a2e' }}>
                                 <div className="flex items-center gap-3">
@@ -414,38 +405,12 @@ export default function PublicationsPage() {
                                 </div>
                             </div>
                         )}
-                        {/* Error / blocked state */}
-                        {pdfError && (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 z-10"
-                                 style={{ backgroundColor: '#1a1a2e' }}>
-                                <span className="material-symbols-outlined text-5xl" style={{ color: 'rgba(255,107,157,0.5)' }}>picture_as_pdf</span>
-                                <div className="text-center space-y-2 px-6">
-                                    <p className="font-mono text-xs tracking-widest" style={{ color: 'rgba(255,107,157,0.8)' }}>
-                                        PDF_EMBED_BLOCKED
-                                    </p>
-                                    <p className="font-mono text-[10px] text-gray-500">
-                                        Yayıncı sunucusu PDF gömülmesine izin vermiyor.
-                                    </p>
-                                </div>
-                                <a
-                                    href={PUBLICATION.pdfUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center gap-2 px-5 py-2.5 border font-mono text-[10px] tracking-widest uppercase transition-colors"
-                                    style={{ borderColor: 'var(--neon-cyan)', color: 'var(--neon-cyan)' }}
-                                >
-                                    <span className="material-symbols-outlined text-sm">open_in_new</span>
-                                    Yeni sekmede aç
-                                </a>
-                            </div>
-                        )}
                         <iframe
                             src={PUBLICATION.pdfUrl}
                             className="w-full h-full"
-                            style={{ opacity: pdfLoading || pdfError ? 0 : 1, transition: 'opacity 0.3s' }}
+                            style={{ opacity: pdfLoading ? 0 : 1, transition: 'opacity 0.3s' }}
                             title={PUBLICATION.title}
                             onLoad={() => setPdfLoading(false)}
-                            onError={() => { setPdfLoading(false); setPdfError(true) }}
                         />
                     </div>
                 </div>
