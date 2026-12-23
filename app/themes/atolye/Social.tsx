@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React from 'react'
 import { LINKS } from './copy'
 
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -11,19 +11,18 @@ const ICONS: Record<string, React.ReactNode> = {
     'Google Scholar': <g {...line}><path d="M12 4 1.500 9.500 12 15l10.500-5.500z" /><path d="M6 12v5c3 3 9 3 12 0v-5M22.500 9.500V16" /></g>,
 }
 
-/** Sol üst köşedeki küçük terminal: boş bekler, bir ikonun üstüne gelince komutu yazar. */
-export default function Terminal() {
-    const [on, setOn] = useState<string | null>(null)
-    const command = on && `open ${on.toLowerCase().replace(' ', '-')}`
+/** Sol üst köşe: neondaki terminal işareti ve yanında bağlantı ikonları. */
+export default function Social() {
     return (
-        <div className="at-term">
-            <div className="at-term-bar" aria-hidden="true"><i /><i /><i /></div>
-            <p aria-hidden="true">~ $ {command && <span key={command} style={{ '--n': command.length } as React.CSSProperties}>{command}</span>}<b /></p>
-            <ul onPointerLeave={() => setOn(null)}>
+        <div className="at-social">
+            <svg className="at-prompt" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v10h16V8z" fillRule="evenodd" />
+                <path {...line} strokeWidth="2" d="M6.500 10.500 9 13l-2.500 2.500M12.500 15.500h5" />
+            </svg>
+            <ul>
                 {LINKS.map(l => (
                     <li key={l.href}>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}
-                           onPointerEnter={() => setOn(l.label)} onFocus={() => setOn(l.label)} onBlur={() => setOn(null)}>
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
                             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">{ICONS[l.label]}</svg>
                         </a>
                     </li>

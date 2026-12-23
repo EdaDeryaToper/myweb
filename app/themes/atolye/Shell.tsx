@@ -7,7 +7,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { ThemeSwitcher } from '../theme'
 import Arm from './Arm'
-import Terminal from './Terminal'
+import Social from './Social'
 import { copy, LINKS, NAV, ROUTES, TARGETS, type Route } from './copy'
 
 const onScroll = (cb: () => void) => {
@@ -60,7 +60,7 @@ function Bench({ route }: { route: Route }) {
         <div className={home ? 'at-bench at-bench-home' : 'at-bench'}>
             <div className="at-wrap">
                 <div className="at-title">
-                    {home && <Terminal />}
+                    {home && <Social />}
                     {home ? <h1>Eda Derya Toper</h1> : <h1>{c.title[route] ?? c.nav[route]}</h1>}
                     {home && <p className="at-role" lang="en">{c.role}</p>}
                     {lead && <p className="at-lead">{lead}</p>}
@@ -96,10 +96,9 @@ export function AtolyeTop() {
             <a className="at-skip" href="#icerik">{c.skip}</a>
             <header className="at-header">
                 <div className="at-wrap">
-                    {/* Ana sayfanın başında ad zaten büyük yazılı; köşede terminal durur */}
-                    {pathname === '/' && atTop
-                        ? <Terminal />
-                        : <Link href="/" className="at-brand" onClick={() => setOpen(false)}>Eda Derya Toper</Link>}
+                    {/* Ana sayfada ad zaten büyük yazılı; menüde yalnızca dar ekranda, kaydırınca görünür */}
+                    <Link href="/" className="at-brand" data-home={pathname !== '/' ? undefined : atTop ? 'top' : 'scrolled'} onClick={() => setOpen(false)}>Eda Derya Toper</Link>
+                    <Social />
                     <nav className="at-nav" aria-label={c.menu}><Nav pathname={pathname} /></nav>
                     <div className="at-tools">
                         <ThemeSwitcher />

@@ -62,25 +62,14 @@
 .at-header > .at-wrap { display: flex; align-items: center; gap: 24px; height: 76px; }
 .at-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 18px/1 var(--font-funnel-display), sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
 
-/* Küçük terminal: masaüstünde köşede asılı durur, dar ekranda adın üstüne iner */
-.at-term { width: 216px; border-radius: 9px; background: var(--at-ink); color: #f1f2ef; font: 500 14px/1 var(--font-jetbrains), ui-monospace, monospace; box-shadow: 0 4px 0 rgb(31 26 38 / 0.16); pointer-events: auto; }
-.at-header .at-term { align-self: flex-start; margin-top: 16px; }
-.at-title .at-term { display: none; }
-.at-term-bar { display: flex; gap: 6px; padding: 9px 12px 0; }
-.at-term-bar i { width: 9px; height: 9px; border-radius: 50%; background: #e0519a; }
-.at-term-bar i + i { background: #f4cd5a; }
-.at-term-bar i + i + i { background: #74bbb5; }
-.at-term p { display: flex; align-items: center; height: 30px; padding: 4px 12px 0; white-space: pre; color: #a9d6d3; }
-.at-term p span { overflow: hidden; width: calc(var(--n) * 1ch); color: #fff; animation: at-type 0.32s steps(var(--n)); }
-.at-term p b { width: 8px; height: 16px; margin-left: 2px; background: #e0519a; animation: at-blink 1.1s steps(1) infinite; }
-.at-term ul { display: flex; padding: 0 4px 5px; }
-.at-term li { flex: 1; }
-.at-term a { display: grid; place-items: center; height: 42px; border-radius: 6px; }
-.at-term a:hover { background: rgb(255 255 255 / 0.14); }
-[data-theme='atolye'] .at-term a:focus-visible { outline-color: #f4cd5a; outline-offset: -3px; }
-@keyframes at-type { from { width: 0; } }
-@keyframes at-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .at-term p span, .at-term p b { animation: none; } }
+/* Terminal işareti ve bağlantı ikonları */
+.at-social { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.at-prompt { flex: none; color: var(--at-pink); }
+.at-social ul { display: flex; }
+.at-social a { display: grid; place-items: center; width: 38px; height: 44px; border-radius: 8px; color: var(--at-ink); transition: color 0.15s; }
+.at-social a:hover { color: var(--at-pink); }
+.at-title .at-social { display: none; }
+.at-brand[data-home] { display: none; }
 .at-nav { margin-left: auto; }
 .at-tools { display: flex; align-items: center; gap: 8px; }
 
@@ -116,7 +105,7 @@
 .at-arm svg { display: block; }
 
 .at-bench-home > .at-wrap { align-items: center; min-height: min(660px, calc(100svh - 190px)); }
-.at-bench-home .at-title { padding-block: 24px 40px; }
+.at-bench-home .at-title { padding-block: 8px 104px; }
 .at-bench-home h1 { font-size: clamp(52px, 4.9vw, 70px); line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
 .at-role { margin-top: 14px; font: 600 clamp(26px, 2.7vw, 38px)/1.1 var(--font-funnel-display), sans-serif; letter-spacing: -0.03em; color: var(--at-link); }
 .at-bench-home .at-lead { margin-top: 14px; }
@@ -368,6 +357,7 @@
 /* ── Küçük ekran ── */
 @media (min-width: 901px) and (max-width: 1240px) {
   .at-reach span { display: none; }
+  .at-brand:not([data-home]) + .at-social { display: none; }
 }
 @media (max-width: 1080px) {
   .at-stack { --w: 210px; }
@@ -399,8 +389,9 @@
   .at-role { margin-top: 10px; }
   .at-paper-band .at-wrap, .at-home-roles, .at-stack-section, .at-projects article, .at-cv, .at-paper-body, .at-post { grid-template-columns: minmax(0, 1fr); }
   .at-post aside { display: none; }
-  .at-header .at-term { display: none; }
-  .at-title .at-term { display: block; margin-bottom: 26px; }
+  .at-header .at-social { display: none; }
+  .at-title .at-social { display: flex; margin-bottom: 6px; }
+  .at-brand[data-home='scrolled'] { display: flex; }
   .at-groups { position: static; }
   .at-paper-body .at-abstract { order: -1; }
 }
