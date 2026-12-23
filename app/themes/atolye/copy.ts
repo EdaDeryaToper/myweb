@@ -10,9 +10,7 @@ export const copy = {
         otherLang: 'English',
         nav: { '/': 'Ana sayfa', '/projects': 'Projeler', '/skills': 'Yetenekler', '/blog': 'Yazılar', '/publications': 'Yayınlar', '/contact': 'İletişim' },
         role: 'Full stack developer',
-        now: 'Yazılım Uzmanı, Aile ve Sosyal Hizmetler Bakanlığı',
         title: { '/skills': 'Yetenekler ve deneyim' } as Partial<Record<string, string>>,
-        lead: '.NET ekosisteminde backend ağırlıklı full stack yazılım geliştiriyorum: mikroservisler, dağıtık sistemler, yüksek hacimli veri ve iş süreçlerinin otomasyonu.',
         arm: {
             hint: ['Pembe küreyi sürükle,', 'kol peşinden gelsin'],
             target: 'Hedef küre. Yerini ok tuşlarıyla değiştir.',
@@ -48,6 +46,7 @@ export const copy = {
         foreign: 'Yabancı dil',
         english: 'İngilizce, B2',
         usedHere: '{x} burada kullanıldı',
+        cv: { title: 'Özgeçmişim', text: 'Çalıştığım yerler, eğitimim ve projelerim tek dosyada. PDF, 3 sayfa, Türkçe.', button: 'CV indir' },
     },
     en: {
         skip: 'Skip to content',
@@ -56,9 +55,7 @@ export const copy = {
         otherLang: 'Türkçe',
         nav: { '/': 'Home', '/projects': 'Projects', '/skills': 'Skills', '/blog': 'Writing', '/publications': 'Publications', '/contact': 'Contact' },
         role: 'Full stack developer',
-        now: 'Software Specialist, Ministry of Family and Social Services',
         title: { '/skills': 'Skills and experience' } as Partial<Record<string, string>>,
-        lead: 'I build backend-focused full stack software in the .NET ecosystem: microservices, distributed systems, high-volume data and business process automation.',
         arm: {
             hint: ['Drag the pink sphere,', 'the arm will follow'],
             target: 'Target sphere. Move it with the arrow keys.',
@@ -94,6 +91,7 @@ export const copy = {
         foreign: 'Languages',
         english: 'English, B2',
         usedHere: 'Used {x} here',
+        cv: { title: 'My CV', text: 'Where I worked, my education and my projects in one file. PDF, 3 pages, in Turkish.', button: 'Download CV' },
     },
 }
 
@@ -109,7 +107,7 @@ export const TARGETS: Record<Route, Point> = {
     '/skills': [262, 168],
     '/blog': [-20, 408],
     '/publications': [286, 84],
-    '/contact': [276, 246],
+    '/contact': [300, 235],
 }
 
 export const LINKS = [

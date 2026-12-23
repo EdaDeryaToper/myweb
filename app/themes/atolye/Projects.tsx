@@ -20,7 +20,7 @@ export default function AtolyeProjects() {
                         : <Simulation id={p.id} title={p.title[language]} />}
                     <div>
                         <h2>{p.title[language]}</h2>
-                        <p className="at-meta"><span>{p.where[language]}</span><span>{p.when[language]}</span></p>
+                        <p className="at-meta">{p.where && <span>{p.where[language]}</span>}<span>{p.when[language]}</span></p>
                         <p>{p.text[language]}</p>
                         <p className="at-how">{p.how[language]}</p>
                         <p className="at-meta">{p.tech}</p>

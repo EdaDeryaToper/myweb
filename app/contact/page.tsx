@@ -4,6 +4,7 @@ import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
 import { ThemeView } from '../themes/theme'
+import { CV_FILE } from '../themes/atolye/cv'
 import AtolyeContact from '../themes/atolye/Contact'
 
 function NeonContactPage() {
@@ -84,9 +85,9 @@ function NeonContactPage() {
                         {[
                             { icon: 'save', label: t.contact.links.github, sub: t.contact.links.githubSub, color: 'var(--neon-pink)', href: 'https://github.com/edaderyatoper' },
                             { icon: 'cable', label: t.contact.links.linkedin, sub: t.contact.links.linkedinSub, color: 'var(--neon-cyan)', href: 'https://linkedin.com/in/eda-derya-toper' },
-                            { icon: 'podcasts', label: t.contact.links.discord, sub: t.contact.links.discordSub, color: 'var(--neon-yellow)', href: '#' },
+                            { icon: 'download', label: t.contact.links.cv, sub: t.contact.links.cvSub, color: 'var(--neon-yellow)', href: CV_FILE, download: 'Eda-Derya-Toper-CV.pdf' },
                         ].map((link) => (
-                            <a key={link.label} href={link.href}
+                            <a key={link.label} href={link.href} download={link.download}
                                className="flex items-center gap-4 p-3 lg:p-4 border transition-all"
                                style={{ borderColor: 'var(--neon-purple)' }}
                                onMouseEnter={(e) => { e.currentTarget.style.borderColor = link.color; e.currentTarget.style.backgroundColor = `${link.color}15` }}

@@ -49,7 +49,7 @@ function Bench({ route }: { route: Route }) {
     const t = translations[language]
     const home = route === '/'
     const lead = {
-        '/': c.lead,
+        '/': t.home.description,
         '/projects': c.projectsLead,
         '/skills': c.skillsLead,
         '/blog': t.blog.subtitle,
@@ -61,13 +61,12 @@ function Bench({ route }: { route: Route }) {
         <div className={home ? 'at-bench at-bench-home' : 'at-bench'}>
             <div className="at-wrap">
                 <div className="at-title">
-                    {home ? <h1>Eda Derya<br />Toper</h1> : <h1>{c.title[route] ?? c.nav[route]}</h1>}
+                    {home ? <h1>Eda Derya Toper</h1> : <h1>{c.title[route] ?? c.nav[route]}</h1>}
                     {home && <p className="at-role" lang="en">{c.role}</p>}
                     {lead && <p className="at-lead">{lead}</p>}
-                    {home && <p className="at-now">{c.now}</p>}
                 </div>
-                {/* Projeler sayfasında kol kendi projesinin içinde durur */}
-                {route !== '/projects' && (
+                {/* Projeler ve iletişim sayfalarında kol sayfanın içinde durur */}
+                {route !== '/projects' && route !== '/contact' && (
                     <div className="at-stage">
                         <Arm target={TARGETS[route]} detailed={home} copy={c.arm} />
                     </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../context/LanguageContext'
 import { useTheme } from '../theme'
+import type { Theme } from '../config'
 import type { ProjectId } from './cv'
 import { Drawer, font, Queue, Tracker, Workflow, type Labels, type Sim } from './sims'
 
@@ -29,9 +30,9 @@ const UI = {
 const make = { workflow: () => new Workflow(), kafka: () => new Queue(), draw: () => new Drawer(), track: () => new Tracker() }
 
 /** Görünürken çalışan tuval. still: ana sayfadaki izlenen, dokunulmayan hâli. */
-export default function Simulation({ id, title, still = false }: { id: SimId; title: string; still?: boolean }) {
+export default function Simulation({ id, title, still = false, theme = 'atolye' }: { id: SimId; title: string; still?: boolean; theme?: Theme }) {
     const { language } = useLanguage()
-    const active = useTheme() === 'atolye'
+    const active = useTheme() === theme
     const canvas = useRef<HTMLCanvasElement>(null)
     const [sim] = useState<Sim & { labels: Labels }>(() => make[id]())
     const wake = useRef<() => void>(() => {})

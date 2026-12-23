@@ -27,7 +27,7 @@ export default function AtolyeHome() {
                         <li key={p.id}>
                             <Link href={`/projects#${p.id}`}>
                                 <Simulation id={p.id as SimId} title={p.title[language]} still />
-                                <span><b>{p.title[language]}</b>{p.where[language]}, {p.when[language]}</span>
+                                <span><b>{p.title[language]}</b>{p.where && `${p.where[language]}, `}{p.when[language]}</span>
                             </Link>
                         </li>
                     ))}
@@ -50,7 +50,7 @@ export default function AtolyeHome() {
                 <div>
                     <ol>
                         {ROLES.map(r => (
-                            <li key={r.id}><span>{r.when[language]}</span><b>{r.title[language]}</b><span>{r.place[language]}</span></li>
+                            <li key={r.id}><span>{r.when[language]}</span><b>{r.title[language]}</b><span>{r.area[language]}</span></li>
                         ))}
                     </ol>
                     <Link href="/skills" className="at-button">{c.seeExperience}</Link>

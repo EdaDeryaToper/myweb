@@ -38,3 +38,10 @@ html[data-theme='neon'] .theme-switch label:has(:focus-visible) { outline: 2px s
     scroll-behavior: auto !important;
   }
 }
+
+/* Neon proje kartlarındaki canlı simülasyonlar: açık renkler geceye çevrilir */
+.neon-sim { --at-teal: #0d6562; --at-pink: #b3246c; --at-space: #f8dbe7; position: absolute; inset: 0; }
+.neon-sim > div { height: 100%; border-radius: 0; font-family: inherit; pointer-events: none; }
+.neon-sim .at-sim canvas { height: 100%; }
+.neon-sim-arm { background: #f0bfd3; padding-top: 16px; }
+.neon-sim:not(.neon-sim-workflow) { filter: invert(0.94) hue-rotate(180deg) saturate(1.5); }

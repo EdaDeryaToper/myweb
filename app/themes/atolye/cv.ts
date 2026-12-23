@@ -1,14 +1,15 @@
 import type { Language } from '../../types'
 
-// İçerik özgeçmişten alınmıştır. Telefon, doğum tarihi, e-posta ve
-// referansların bilgileri bilerek buraya konmadı.
+// İçerik özgeçmişten alınmıştır. Çalışılan yerlerin adları, telefon, doğum
+// tarihi ve referanslar bilerek yazılmadı; iş yerleri yalnızca CV dosyasında.
 type Text = Record<Language, string>
 
 export interface Role {
     id: string
     when: Text
     title: Text
-    place: Text
+    /** Çalışma alanı; yalnızca üniversite adıyla yazılır, iş yeri adı yazılmaz. */
+    area: Text
     text: Text
     tech: string[]
 }
@@ -18,19 +19,19 @@ const both = (s: string): Text => ({ tr: s, en: s })
 
 export const ROLES: Role[] = [
     {
-        id: 'bakanlik', when: now('02/2025'),
+        id: 'enterprise', when: now('02/2025'),
         title: { tr: 'Yazılım Uzmanı', en: 'Software Specialist' },
-        place: { tr: 'T.C. Aile ve Sosyal Hizmetler Bakanlığı, Ankara', en: 'Ministry of Family and Social Services, Ankara' },
+        area: { tr: 'Kurumsal uygulamalar ve iş akışı otomasyonu', en: 'Enterprise applications and workflow automation' },
         text: {
-            tr: 'Bir milyonun üzerinde kullanıcıya hizmet sunan Bakanlıkta .NET tabanlı kurumsal uygulamalar geliştiriyorum. Ana projem, kod yazmadan iş akışı kurulan Workflow platformu. Apache Kafka ile yüksek hacimli veri işleme, paralel işleme ve hibrit kuyruk altyapısı kurdum; önbellekleme, eşzamanlılık kontrolü, merkezi loglama ve LLM tabanlı asistan entegrasyonu üzerine çalışıyorum.',
-            en: 'I build .NET based enterprise applications at a ministry serving more than one million users. My main project is the Workflow platform, where people build workflows without writing code. I developed high-volume data processing, parallel processing and a hybrid queue with Apache Kafka, and I work on caching, concurrency control, central logging and the integration of an LLM based assistant.',
+            tr: 'Bir milyonun üzerinde kullanıcıya hizmet sunan bir kurumda .NET tabanlı kurumsal uygulamalar geliştiriyorum. Ana projem, kod yazmadan iş akışı kurulan Workflow platformu. Apache Kafka ile yüksek hacimli veri işleme, paralel işleme ve hibrit kuyruk altyapısı kurdum; önbellekleme, eşzamanlılık kontrolü, merkezi loglama ve LLM tabanlı asistan entegrasyonu üzerine çalışıyorum.',
+            en: 'I build .NET based enterprise applications at an organisation serving more than one million users. My main project is the Workflow platform, where people build workflows without writing code. I developed high-volume data processing, parallel processing and a hybrid queue with Apache Kafka, and I work on caching, concurrency control, central logging and the integration of an LLM based assistant.',
         },
         tech: ['.NET', 'Apache Kafka', 'Producer-Consumer'],
     },
     {
-        id: 'megacode', when: both('10/2023 – 04/2024'),
+        id: 'backend', when: both('10/2023 – 04/2024'),
         title: { tr: 'Yazılım Geliştirme Mühendisi', en: 'Software Development Engineer' },
-        place: { tr: 'Megacode, İstanbul', en: 'Megacode, Istanbul' },
+        area: { tr: 'Mikroservisler ve API geliştirme', en: 'Microservices and API development' },
         text: {
             tr: 'Sigorta sektörüne yönelik otomasyon projesinin backend geliştirmesinde görev aldım. Mikroservis mimarisinde RESTful API servisleri tasarlayıp geliştirdim; RabbitMQ ile asenkron mesajlaşma, Redis ile önbellekleme, Docker ve Rancher ile konteyner tabanlı geliştirme yaptım.',
             en: 'I worked on the backend of an automation project for the insurance sector. I helped design and develop RESTful API services in a microservice architecture, with asynchronous messaging on RabbitMQ, caching on Redis and container based development on Docker and Rancher.',
@@ -38,9 +39,9 @@ export const ROLES: Role[] = [
         tech: ['.NET', 'ASP.NET Core Web API', 'MVC', 'EF Core', 'OOP', 'Microservices', 'REST API', 'MSSQL', 'PostgreSQL', 'MongoDB', 'RabbitMQ', 'Redis', 'Docker'],
     },
     {
-        id: 'arastirma', when: both('10/2023 – 09/2024'),
+        id: 'research', when: both('10/2023 – 09/2024'),
         title: { tr: 'Akademik araştırma', en: 'Academic research' },
-        place: { tr: 'İstanbul Üniversitesi-Cerrahpaşa', en: 'Istanbul University-Cerrahpaşa' },
+        area: { tr: 'İstanbul Üniversitesi-Cerrahpaşa', en: 'Istanbul University-Cerrahpaşa' },
         text: {
             tr: 'Sanal gerçeklik ve ROS odaklı araştırma ve geliştirme yürüttüm. YETAM-XR bünyesinde, evren ve iklim değişikliği konulu sanal ve artırılmış gerçeklik projelerinde yer aldım.',
             en: 'I carried out research and development on virtual reality and ROS. At YETAM-XR I took part in virtual and augmented reality projects about the universe and climate change.',
@@ -48,9 +49,9 @@ export const ROLES: Role[] = [
         tech: ['ROS', 'Unity3D', 'VR/AR'],
     },
     {
-        id: 'demsay', when: both('12/2020 – 11/2022'),
+        id: 'rnd', when: both('12/2020 – 11/2022'),
         title: { tr: 'Ar-Ge Mühendisi', en: 'R&D Engineer' },
-        place: { tr: 'Demsay Elektronik, İstanbul', en: 'Demsay Elektronik, Istanbul' },
+        area: { tr: 'Robotik, görüntü işleme ve elektronik tasarım', en: 'Robotics, image processing and electronic design' },
         text: {
             tr: 'Resim çizen robotun mekanik tasarımını, ters kinematik hesaplarını, elektronik donanımını ve yazılımını yürüttüm. C# ve Python ile görüntü işleme, çoklu barkod okuma ve OCR; ASP.NET ile ürün takip sistemi geliştirdim. TÜBİTAK 1507 projesinde yer aldım.',
             en: 'I ran the mechanical design, inverse kinematics, electronics and software of a drawing robot. I built image processing, multi-barcode reading and OCR with C# and Python, and a product tracking system with ASP.NET. I took part in a TÜBİTAK 1507 project.',
@@ -58,9 +59,9 @@ export const ROLES: Role[] = [
         tech: ['C#', 'Python', '.NET', 'SolidWorks'],
     },
     {
-        id: 'ozak', when: both('04/2019 – 12/2020'),
+        id: 'electronics', when: both('04/2019 – 12/2020'),
         title: { tr: 'Elektronik Mühendisi', en: 'Electronics Engineer' },
-        place: { tr: 'Özak Elektronik, İstanbul', en: 'Özak Elektronik, Istanbul' },
+        area: { tr: 'Elektronik haberleşme, test ve ölçüm', en: 'Electronic communication, test and measurement' },
         text: {
             tr: 'Elektronik haberleşme sistemlerinin test ve ölçüm süreçlerini yürüttüm. Test otomasyonu, EMC, PCB imalatı ve SMD devre prototipleme üzerine çalıştım.',
             en: 'I ran the test and measurement of electronic communication systems, and worked on test automation, EMC, PCB production and SMD prototyping.',
@@ -94,16 +95,16 @@ export const LAYERS: { name: Text; tech: string; color: string; side: string }[]
 ]
 
 export type ProjectId = 'workflow' | 'kafka' | 'arm' | 'draw' | 'track'
-export const PROJECTS: { id: ProjectId; title: Text; when: Text; where: Text; text: Text; how: Text; tech: string }[] = [
+export const PROJECTS: { id: ProjectId; title: Text; when: Text; where?: Text; text: Text; how: Text; tech: string }[] = [
     {
-        id: 'workflow', when: { tr: 'devam ediyor', en: 'ongoing' }, where: { tr: 'Aile ve Sosyal Hizmetler Bakanlığı', en: 'Ministry of Family and Social Services' },
+        id: 'workflow', when: { tr: 'Devam ediyor', en: 'Ongoing' },
         title: { tr: 'Workflow platformu', en: 'Workflow platform' },
         text: { tr: 'Kullanıcıların kod yazmadan, görsel olarak iş akışı kurduğu no-code/low-code platform. Kurumsal sistemler arasında ara servis ve entegrasyon katmanı olarak çalışır; her ihtiyaç için ayrı bir servis yazmayı gereksiz kılar.', en: 'A no-code/low-code platform where people build workflows visually. It works as a middle service and integration layer between enterprise systems, so a separate service is not needed for every need.' },
         how: { tr: 'Kutuları sürükle, koşulu değiştir, akışı çalıştır.', en: 'Drag the boxes, change the condition, run the flow.' },
         tech: '.NET, no-code/low-code',
     },
     {
-        id: 'kafka', when: { tr: 'devam ediyor', en: 'ongoing' }, where: { tr: 'Aile ve Sosyal Hizmetler Bakanlığı', en: 'Ministry of Family and Social Services' },
+        id: 'kafka', when: { tr: 'Devam ediyor', en: 'Ongoing' },
         title: { tr: 'Yüksek hacimli kuyruk', en: 'High-volume queue' },
         text: { tr: 'Apache Kafka üzerinde Producer-Consumer mimarisi: yüksek hacimli veri, paralel işleme ve hibrit kuyruk altyapısı.', en: 'A producer-consumer architecture on Apache Kafka: high-volume data, parallel processing and a hybrid queue.' },
         how: { tr: 'Mesajı artır, kuyruk birikince tüketici ekle. Bozuk mesaj üç denemeden sonra ayrı kuyruğa (DLQ) düşer.', en: 'Send more messages, then add consumers when the queue builds up. A bad message is retried three times, then moves to a separate queue (DLQ).' },
@@ -117,7 +118,7 @@ export const PROJECTS: { id: ProjectId; title: Text; when: Text; where: Text; te
         tech: 'ROS, Unity3D, C#, Python, Arduino',
     },
     {
-        id: 'draw', when: both('2020 – 2022'), where: both('Demsay Elektronik'),
+        id: 'draw', when: both('2020 – 2022'),
         title: { tr: 'Resim çizen robot', en: 'Drawing robot' },
         text: { tr: 'Mekanik tasarımından geometrik ve ters kinematik hesaplarına, elektroniğinden yazılımına kadar yürüttüğüm Ar-Ge projesi.', en: 'An R&D project I ran from mechanical design to geometric and inverse kinematics, electronics and software.' },
         how: { tr: 'Kâğıda bir şey çiz, robot üstünden geçsin.', en: 'Draw something on the paper and the robot will trace it.' },
@@ -133,3 +134,6 @@ export const PROJECTS: { id: ProjectId; title: Text; when: Text; where: Text; te
 ]
 
 export const PAPER_FACTS = { doi: '10.61416/ceai.v28i1.9592', thesis: '889906' }
+
+// Referanslar bölümü çıkarılmış kopya
+export const CV_FILE = '/cv/eda-derya-toper-cv.pdf'

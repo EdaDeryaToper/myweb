@@ -3,9 +3,19 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
-import { SKILLS } from '../constants'
+import { SKILL_GROUPS } from '../themes/atolye/cv'
 import { ThemeView } from '../themes/theme'
 import AtolyeSkills from '../themes/atolye/Skills'
+
+// SKILL_GROUPS ile aynı sırada
+const LOOKS = [
+    { icon: 'code', color: '#4ecdc4' },
+    { icon: 'deployed_code', color: '#ff6b9d' },
+    { icon: 'podcasts', color: '#ff6b9d' },
+    { icon: 'database', color: '#9d84b7' },
+    { icon: 'deployed_code_account', color: '#4ecdc4' },
+    { icon: 'precision_manufacturing', color: '#ffe66d' },
+]
 
 function NeonSkillsPage() {
     const { language } = useLanguage()
@@ -24,28 +34,20 @@ function NeonSkillsPage() {
             </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-8">
-                {SKILLS.map(skill => (
-                    <div key={skill.name} className="bg-black/40 border border-[var(--neon-cyan)]/20 p-5 lg:p-6 backdrop-blur-lg relative overflow-hidden group hover:border-[var(--neon-cyan)]/40 transition-all">
+                {SKILL_GROUPS.map((group, i) => (
+                    <div key={group.name.en} className="bg-black/40 border border-[var(--neon-cyan)]/20 p-5 lg:p-6 backdrop-blur-lg relative overflow-hidden group hover:border-[var(--neon-cyan)]/40 transition-all">
                         <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-white/3 to-transparent pointer-events-none" />
                         <div className="flex items-center gap-4 lg:gap-5 mb-4">
                             <div className="w-12 h-12 lg:w-14 lg:h-14 border border-[var(--neon-cyan)]/30 flex items-center justify-center bg-[var(--neon-cyan)]/5 group-hover:bg-[var(--neon-cyan)]/10 transition-colors flex-shrink-0">
-                                <span className="material-symbols-outlined text-2xl lg:text-3xl opacity-80" style={{ color: skill.color }}>{skill.icon}</span>
+                                <span className="material-symbols-outlined text-2xl lg:text-3xl opacity-80" style={{ color: LOOKS[i].color }}>{LOOKS[i].icon}</span>
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="flex justify-between items-end mb-2">
-                                    <h3 className="font-['Syncopate'] text-xs lg:text-sm font-bold tracking-tighter text-white/90 truncate pr-2">{skill.name}</h3>
-                                    <span className="font-mono text-xs flex-shrink-0" style={{ color: 'var(--neon-pink)' }}>{skill.level}%</span>
-                                </div>
-                                <div className="h-2.5 bg-black/60 border border-[var(--neon-cyan)]/20 p-[2px] rounded-sm">
-                                    <div className="h-full rounded-sm" style={{
-                                        width: `${skill.level}%`,
-                                        background: 'linear-gradient(to right, var(--neon-pink), var(--neon-purple), var(--neon-cyan))'
-                                    }} />
-                                </div>
+                                <h3 className="font-['Syncopate'] text-xs lg:text-sm font-bold tracking-tighter text-white/90 mb-3 uppercase">{group.name[language]}</h3>
+                                <div className="h-1" style={{ background: 'linear-gradient(to right, var(--neon-pink), var(--neon-purple), var(--neon-cyan))' }} />
                             </div>
                         </div>
-                        <p className="text-[10px] font-mono uppercase tracking-widest opacity-70" style={{ color: 'var(--neon-cyan)' }}>
-                            {skill.subtext}
+                        <p className="text-[13px] font-mono leading-relaxed" lang="en" style={{ color: 'var(--neon-cyan)' }}>
+                            {group.items.join(' // ')}
                         </p>
                     </div>
                 ))}

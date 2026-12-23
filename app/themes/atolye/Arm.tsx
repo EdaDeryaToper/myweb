@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTheme } from '../theme'
+import type { Theme } from '../config'
 import { A1, A2, A3, deg, descend, forward, inverse, reachable, WORKSPACE, type Point, type Pose } from './kinematics'
 
 type Phase = 'search' | 'send' | 'done'
@@ -38,8 +39,8 @@ const cable = (p: Pose) => {
 
 const INITIAL = { j1: joint1(REST), j2: joint2(REST), cable: cable(REST) }
 
-export default function Arm({ target, detailed, copy }: { target: Point; detailed: boolean; copy: Copy }) {
-    const active = useTheme() === 'atolye'
+export default function Arm({ target, detailed, copy, theme = 'atolye' }: { target: Point; detailed: boolean; copy: Copy; theme?: Theme }) {
+    const active = useTheme() === theme
     const svg = useRef<SVGSVGElement>(null)
     const [phase, setPhase] = useState<Phase>('search')
     const [touched, setTouched] = useState(false)

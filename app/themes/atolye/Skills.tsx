@@ -42,7 +42,7 @@ export default function AtolyeSkills() {
                         <li key={r.id} data-hit={picked && r.tech.includes(picked) ? '' : undefined}>
                             <p className="at-when">{r.when[language]}</p>
                             <h3>{r.title[language]}</h3>
-                            <p className="at-place">{r.place[language]}</p>
+                            <p className="at-place">{r.area[language]}</p>
                             <p>{r.text[language]}</p>
                             {picked && r.tech.includes(picked) && <p className="at-hit">{c.usedHere.replace('{x}', picked)}</p>}
                         </li>
