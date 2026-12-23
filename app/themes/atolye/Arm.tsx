@@ -43,9 +43,9 @@ const cable = (p: Pose) => {
 // VR kontrolcüsü küreyi alttan tutar. Küre alçalınca yere sığacak kadar yatar,
 // sağ kenara yaklaşınca sola döner; böylece hep görünür.
 const grip = ([x, z]: Point) => {
-    const lean = deg(Math.asin(Math.min(0.96, Math.max(0.1, (z - 14) / 182))))
+    const lean = deg(Math.asin(Math.min(0.96, Math.max(0.1, (z - 12) / 120))))
     const t = Math.min(1, Math.max(0, (x - 120 - Math.max(0, z - 100) * 0.6) / 60))
-    return `rotate(${(lean + (180 - 2 * lean) * t * t * (3 - 2 * t)).toFixed(1)}) scale(0.85)`
+    return `rotate(${(lean + (180 - 2 * lean) * t * t * (3 - 2 * t)).toFixed(1)}) scale(0.56)`
 }
 
 const INITIAL = { j1: joint1(REST), j2: joint2(REST), cable: cable(REST) }
@@ -297,7 +297,9 @@ export default function Arm({ target, detailed, copy, theme = 'atolye', controll
                 >
                     {controller && (
                         <g data-k="grip" transform={grip(START)}>
-                            <path d="M20 0H50" stroke="#b3246c" strokeWidth="3" strokeDasharray="5 5" />
+                            {/* Parmakla kolay tutulsun diye görünmez geniş alan */}
+                            <rect x="10" y="-85" width="240" height="170" rx="60" fill="transparent" />
+                            <path d="M27 0H50" stroke="#b3246c" strokeWidth="4.5" strokeDasharray="6 5" />
                             <g transform="translate(4 6)" opacity="0.2"><path d={PAD} fill="#1f1a26" /><ellipse cx="84" cy="-4" rx="33" ry="41" fill="none" stroke="#1f1a26" strokeWidth="9" /></g>
                             <path d="M78 24C70 34 74 46 86 46L98 40L96 24Z" fill="#6e6678" />
                             <path d={PAD} fill="#33273f" />
