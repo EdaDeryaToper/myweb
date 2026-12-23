@@ -61,6 +61,9 @@
 .at-header { position: sticky; top: 0; z-index: 40; background: var(--at-ground); }
 .at-header > .at-wrap { display: flex; align-items: center; gap: 24px; height: 76px; }
 .at-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 18px/1 var(--font-funnel-display), sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
+.at-mark { flex: none; width: 70px; height: 42px; overflow: visible; transform-origin: 0 0; transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
+.at-mark-arm { transform-origin: 126px 34px; transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
+.at-brand:hover .at-mark-arm { transform: rotate(-32deg); }
 .at-nav { margin-left: auto; }
 .at-tools { display: flex; align-items: center; gap: 8px; }
 
@@ -346,6 +349,10 @@
 [data-theme='atolye'] .admin-root .blog-content pre { background: #fafbf9 !important; }
 
 /* ── Küçük ekran ── */
+/* Ana sayfanın başında logo boşluğu doldurur, kaydırınca menüye küçülür */
+@media (min-width: 901px) {
+  .at-brand-big .at-mark { transform: translateY(6px) scale(2.3); }
+}
 @media (max-width: 1080px) {
   .at-stack { --w: 210px; }
   .at-stack li { gap: 18px; }
@@ -384,6 +391,7 @@
   .at-header > .at-wrap { height: 64px; gap: 8px; }
   .at-tools { gap: 2px; }
   .at-brand { font-size: 16px; }
+  .at-mark { width: 60px; height: 36px; }
   .at-bench > .at-wrap { min-height: 0; flex-direction: column; align-items: stretch; }
   .at-title { padding-block: 20px 0; }
   .at-title:last-child { padding-bottom: 28px; }
@@ -410,7 +418,12 @@
   [data-theme='atolye'] .blog-content { font-size: 18px; }
   [data-theme='atolye'] .blog-content pre { margin-inline: -20px; border-radius: 0; padding: 20px; font-size: 14px; }
 }
-@media (max-width: 374px) {
+@media (max-width: 480px) {
   .at-brand span { display: none; }
+}
+@media (max-width: 374px) {
   .at-stack { --w: 112px; --pitch: 82px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .at-mark, .at-mark-arm { transition: none; }
 }

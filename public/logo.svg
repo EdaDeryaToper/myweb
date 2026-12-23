@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 160 97" role="img" aria-label="Eda Derya Toper">
+  <g fill="none" stroke="#1f1a26" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 76H58A22 22 0 1 0 50.5 92.5"/>
+    <circle cx="104" cy="76" r="22"/>
+    <path d="M126 98V34L154 21"/>
+  </g>
+  <circle cx="156" cy="20" r="11" fill="#b3246c"/>
+  <circle cx="126" cy="35" r="2.6" fill="#fff"/>
+</svg>

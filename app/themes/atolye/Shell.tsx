@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '../../context/LanguageContext'
@@ -9,12 +9,26 @@ import { ThemeSwitcher } from '../theme'
 import Arm from './Arm'
 import { copy, LINKS, NAV, ROUTES, TARGETS, type Route } from './copy'
 
+/** "ed" monogramı: d'nin sapı dirsekten bükülüp pembe küreye uzanan robot koldur. Dosyası: public/logo.svg */
 const Mark = () => (
-    <svg className="at-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-        <path d="M7 28 11 14 23 9" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="25" cy="8" r="5" fill="var(--at-pink)" />
+    <svg className="at-mark" viewBox="8 8 160 97" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 76H58A22 22 0 1 0 50.5 92.5" />
+            <circle cx="104" cy="76" r="22" />
+            <path d="M126 98V34" />
+        </g>
+        <g className="at-mark-arm">
+            <path d="M126 34L154 21" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" />
+            <circle cx="156" cy="20" r="11" fill="var(--at-pink)" />
+        </g>
+        <circle cx="126" cy="34" r="2.6" fill="var(--at-ground)" />
     </svg>
 )
+
+const onScroll = (cb: () => void) => {
+    window.addEventListener('scroll', cb, { passive: true })
+    return () => window.removeEventListener('scroll', cb)
+}
 
 const isActive = (route: Route, pathname: string) => route === '/' ? pathname === '/' : pathname.startsWith(route)
 
@@ -82,6 +96,7 @@ export function AtolyeTop() {
     const c = copy[language]
     const [open, setOpen] = useState(false)
     const route = ROUTES.find(r => r === pathname)
+    const atTop = useSyncExternalStore(onScroll, () => window.scrollY < 24, () => true)
 
     useEffect(() => {
         if (!open) return
@@ -95,7 +110,7 @@ export function AtolyeTop() {
             <a className="at-skip" href="#icerik">{c.skip}</a>
             <header className="at-header">
                 <div className="at-wrap">
-                    <Link href="/" className="at-brand" aria-label="Eda Derya Toper" onClick={() => setOpen(false)}>
+                    <Link href="/" className={pathname === '/' && atTop ? 'at-brand at-brand-big' : 'at-brand'} aria-label="Eda Derya Toper" onClick={() => setOpen(false)}>
                         <Mark />
                         {pathname !== '/' && <span>Eda Derya Toper</span>}
                     </Link>
