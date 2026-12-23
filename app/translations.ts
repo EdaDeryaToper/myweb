@@ -5,7 +5,7 @@ export const translations = {
             subtitle: "Geliştirici v95.0",
             nav: {
                 home: "Ana Sayfa",
-                projects: "Arşivler",
+                projects: "Projeler",
                 skills: "Yetenekler",
                 contact: "İletişim",
                 blog: "Blog",
@@ -29,13 +29,13 @@ export const translations = {
 
         // Projects Page
         projects: {
-            title: "ARŞİVLER"
+            title: "PROJELER"
         },
 
         // Skills Page
         skills: {
             subtitle: "Teknik Kapasiteler",
-            title: "SEVİYELER",
+            title: "YETENEKLER",
             systemStatus: "TÜM_SİSTEMLER_OPTİMİZE: HAZIR"
         },
 
@@ -58,8 +58,8 @@ export const translations = {
                 githubSub: "GITHUB.DAT",
                 linkedin: "Ağ",
                 linkedinSub: "LINKEDIN.EXE",
-                discord: "İletişim",
-                discordSub: "DISCORD.SIG"
+                cv: "CV indir",
+                cvSub: "OZGECMIS.PDF"
             },
             nodeStatus: "DÜĞÜM_404_HAZIR",
             statusMessage: "ANKARA AĞ SİSTEMLERİ // BAĞLANTI GÜVENLİ. VERİ UÇTAN UCA NOSTALJİ PROTOKOLÜ İLE ŞİFRELENDİ."
@@ -108,7 +108,7 @@ export const translations = {
             subtitle: "Developer v95.0",
             nav: {
                 home: "Dashboard",
-                projects: "Archives",
+                projects: "Projects",
                 skills: "Capacities",
                 contact: "Uplink",
                 blog: "Blog",
@@ -132,13 +132,13 @@ export const translations = {
 
         // Projects Page
         projects: {
-            title: "Archives"
+            title: "Projects"
         },
 
         // Skills Page
         skills: {
             subtitle: "Technical Capacities",
-            title: "Power Levels",
+            title: "Skills",
             systemStatus: "ALL_SYSTEMS_OPTIMIZED: READY"
         },
 
@@ -161,8 +161,8 @@ export const translations = {
                 githubSub: "GITHUB.DAT",
                 linkedin: "Network",
                 linkedinSub: "LINKEDIN.EXE",
-                discord: "Transmission",
-                discordSub: "DISCORD.SIG"
+                cv: "Download CV",
+                cvSub: "RESUME.PDF"
             },
             nodeStatus: "NODE_404_READY",
             statusMessage: "ANKARA NETWORK SYSTEMS // ESTABLISHED CONNECTION SECURE. DATA IS ENCRYPTED VIA END-TO-END NOSTALGIA PROTOCOL."

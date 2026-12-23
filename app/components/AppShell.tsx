@@ -6,12 +6,13 @@ import { usePathname } from 'next/navigation'
 import { translations } from '../translations'
 import type { Language } from '../types'
 import {useLanguage} from "@/app/context/LanguageContext";
+import { Only, ThemeSwitcher } from '../themes/theme'
+import { AtolyeFoot, AtolyeTop } from '../themes/atolye/Shell'
 
 const navItems = [
     { path: '/',         label: 'home',     icon: 'home' },
     { path: '/projects', label: 'projects', icon: 'folder_open' },
     { path: '/skills',   label: 'skills',   icon: 'bolt' },
-    { path: '/blog',     label: 'blog',     icon: 'edit_note' },
     { path: '/publications',  label: 'publications', icon: 'menu_book' },
     { path: '/contact',  label: 'contact',  icon: 'send' },
 ]
@@ -31,7 +32,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     )?.label.toUpperCase() || 'HOME'
 
     return (
-        <div className="relative min-h-screen flex overflow-hidden">
+        <div className="app-shell relative min-h-screen flex overflow-hidden">
+            <Only theme="neon">
             {/* Background */}
             <div className="fixed inset-0 grid-background z-0 opacity-40 pointer-events-none" />
             <div className="fixed bottom-0 left-0 right-0 z-0 flex justify-center pointer-events-none">
@@ -97,13 +99,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
                                 <rect x="2" y="9" width="4" height="12"/>
                                 <circle cx="4" cy="4" r="2"/>
-                            </svg>
-                        </a>
-                        <a href="https://x.com/ToperEda" target="_blank" rel="noopener noreferrer"
-                           className="text-[#01cdfe] hover:text-[#ff71ce] transition-all duration-300">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M4 4l11.733 16h4.267l-11.733 -16z"/>
-                                <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/>
                             </svg>
                         </a>
                     </div>
@@ -178,9 +173,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
             </aside>
+            </Only>
 
             {/* Main */}
-            <div className="relative z-10 flex-1 lg:ml-72 h-screen overflow-y-auto">
+            <div className="app-main relative z-10 flex-1 lg:ml-72 h-screen overflow-y-auto">
+                <Only theme="atolye"><AtolyeTop /></Only>
+                <Only theme="neon">
                 {/* Header */}
                 <header className="sticky top-0 z-30 bg-[#120422]/95 backdrop-blur-xl border-b border-[#01cdfe]/20 px-4 sm:px-8 lg:px-12 py-3">
                     <div className="flex justify-between items-center">
@@ -206,14 +204,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                         <circle cx="4" cy="4" r="2"/>
                                     </svg>
                                 </a>
-                                <a href="https://x.com/ToperEda" target="_blank" rel="noopener noreferrer"
-                                   className="text-[#01cdfe] hover:text-[#ff71ce] transition-all duration-300">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M4 4l11.733 16h4.267l-11.733 -16z"/>
-                                        <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/>
-                                    </svg>
-                                </a>
                             </div>
+
+                            <ThemeSwitcher />
 
                             <button
                                 onClick={() => setLanguage(language === 'tr' ? 'en' : 'tr')}
@@ -234,17 +227,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                 </header>
+                </Only>
 
                 {/* Page content */}
-                <div className="px-4 sm:px-8 lg:px-12 pt-8 pb-24 animate-[fadeSlide_0.5s_ease-out]">
+                <div id="icerik" className="app-content px-4 sm:px-8 lg:px-12 pt-8 pb-24 animate-[fadeSlide_0.5s_ease-out]">
                     {children}
                 </div>
 
+                <Only theme="atolye"><AtolyeFoot /></Only>
                 {/* Footer */}
+                <Only theme="neon">
                 <div className="hidden sm:block fixed bottom-4 right-8 z-50 pointer-events-none text-right font-mono text-[10px] text-[#ff71ce] opacity-60">
                     {t.system.latency}: 14ms<br />
                     {t.system.encryption}
                 </div>
+                </Only>
             </div>
 
             <style>{`

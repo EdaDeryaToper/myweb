@@ -3,22 +3,16 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
-import { PROJECTS } from '../constants'
+import { PROJECTS } from '../themes/atolye/cv'
+import { copy, TARGETS } from '../themes/atolye/copy'
+import Arm from '../themes/atolye/Arm'
+import Simulation from '../themes/atolye/Simulation'
+import { ThemeView } from '../themes/theme'
+import AtolyeProjects from '../themes/atolye/Projects'
 
-export default function ProjectsPage() {
+function NeonProjectsPage() {
     const { language } = useLanguage()
     const t = translations[language]
-
-    const statusColors: Record<string, string> = {
-        'STABLE': 'var(--neon-green)',
-        'DEBUG': 'var(--neon-yellow)',
-        'COMPILED': 'var(--neon-pink)'
-    }
-
-    const statusMap: Record<string, Record<string, string>> = {
-        tr: { STABLE: 'STABİL', DEBUG: 'DEBUG', COMPILED: 'DERLENDİ' },
-        en: { STABLE: 'STABLE', DEBUG: 'DEBUG', COMPILED: 'COMPILED' }
-    }
 
     return (
         <div className="space-y-8 lg:space-y-12">
@@ -27,7 +21,7 @@ export default function ProjectsPage() {
                     {t.projects.title}
                 </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
                 {PROJECTS.map(project => (
                     <div
                         key={project.id}
@@ -42,27 +36,24 @@ export default function ProjectsPage() {
                             e.currentTarget.style.boxShadow = 'none'
                         }}
                     >
-                        <div className="relative aspect-video bg-black overflow-hidden mb-5 border border-white/5">
-                            <img
-                                src={project.image}
-                                alt={project.title}
-                                className="w-full h-full object-cover transition-all duration-500 grayscale group-hover:grayscale-0 group-hover:scale-110 opacity-70 group-hover:opacity-100"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#120422] to-transparent opacity-60" />
-                            <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/80 border text-[8px] font-mono tracking-widest"
-                                 style={{ borderColor: statusColors[project.status], color: statusColors[project.status] }}>
-                                {statusMap[language][project.status]}
+                        <div className="relative h-[320px] bg-black overflow-hidden mb-5 border border-white/5">
+                            <div className={`neon-sim neon-sim-${project.id}`}>
+                                {project.id === 'arm'
+                                    ? <Arm target={TARGETS['/']} detailed={false} copy={copy[language].arm} theme="neon" />
+                                    : <Simulation id={project.id} title={project.title[language]} still theme="neon" />}
                             </div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#120422] to-transparent opacity-40 pointer-events-none" />
                         </div>
                         <div className="mb-6">
                             <h3 className="font-['Syncopate'] text-base lg:text-lg font-bold mb-2 uppercase group-hover:text-[var(--neon-pink)] transition-colors"
                                 style={{ color: 'var(--neon-cyan)' }}>
-                                {project.title}
+                                {project.title[language]}
                             </h3>
-                            <p className="text-xs text-gray-400 leading-relaxed font-light mb-4">{project.description}</p>
+                            {project.where && <p className="text-xs font-mono mb-3" style={{ color: 'var(--neon-yellow)' }}>{project.where[language]}</p>}
+                            <p className="text-sm text-gray-300 leading-relaxed font-light mb-4">{project.text[language]}</p>
                             <div className="flex flex-wrap gap-2">
-                                {project.tags.map(tag => (
-                                    <span key={tag} className="text-[8px] font-mono border border-white/10 px-2 py-0.5 text-gray-500 uppercase">
+                                {project.tech.split(', ').map(tag => (
+                                    <span key={tag} className="text-[11px] font-mono border border-white/20 px-2 py-0.5 text-gray-300">
                     {tag}
                   </span>
                                 ))}
@@ -74,14 +65,15 @@ export default function ProjectsPage() {
                                 <div className="w-4 h-1" style={{ backgroundColor: 'var(--neon-cyan)' }} />
                                 <div className="w-4 h-1" style={{ backgroundColor: 'var(--neon-yellow)' }} />
                             </div>
-                            <button className="material-symbols-outlined transition-colors hover:text-[var(--neon-cyan)]"
-                                    style={{ color: 'var(--neon-pink)' }}>
-                                arrow_forward_ios
-                            </button>
+                            <span className="text-xs font-mono uppercase tracking-widest" style={{ color: 'var(--neon-green)' }}>{project.when[language]}</span>
                         </div>
                     </div>
                 ))}
             </div>
         </div>
     )
+}
+
+export default function ProjectsPage() {
+    return <ThemeView neon={<NeonProjectsPage />} atolye={<AtolyeProjects />} />
 }
