@@ -9,13 +9,13 @@ import { LanguageProvider } from './context/LanguageContext'
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
-const syncopate = Syncopate({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-syncopate' })
-const notoSansJP = Noto_Sans_JP({ weight: ['300', '700'], subsets: ['latin'], variable: '--font-noto-jp' })
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk', preload: false })
+const syncopate = Syncopate({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-syncopate', preload: false })
+const notoSansJP = Noto_Sans_JP({ weight: ['300', '700'], subsets: ['latin'], variable: '--font-noto-jp', preload: false })
 
-// Atölye temasının yazı tipleri. preload kapalı: neon temada boşuna indirilmez.
-const funnelDisplay = Funnel_Display({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-display', preload: false })
-const funnelSans = Funnel_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-sans', preload: false })
+// Atölye temasının yazı tipleri. Site bu temayla açıldığı için yalnızca ilk ikisi önden yüklenir.
+const funnelDisplay = Funnel_Display({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-display' })
+const funnelSans = Funnel_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-sans' })
 const literata = Literata({ subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], variable: '--font-literata', preload: false })
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-jetbrains', preload: false })
 

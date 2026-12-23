@@ -1,8 +1,8 @@
 // Tema ayarları. Sunucu ve istemci birlikte kullanır; "use client" ekleme.
-export const THEMES = ['neon', 'atolye'] as const
+export const THEMES = ['atolye', 'neon'] as const
 export type Theme = (typeof THEMES)[number]
 
-export const DEFAULT_THEME: Theme = 'neon'
+export const DEFAULT_THEME: Theme = 'atolye'
 export const THEME_KEY = 'theme'
 
 export const isTheme = (v: unknown): v is Theme => THEMES.includes(v as Theme)
