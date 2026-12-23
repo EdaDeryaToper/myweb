@@ -3,8 +3,10 @@
 import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
+import { ThemeView } from '../themes/theme'
+import AtolyeContact from '../themes/atolye/Contact'
 
-export default function ContactPage() {
+function NeonContactPage() {
     const { language } = useLanguage()
     const t = translations[language]
 
@@ -110,4 +112,8 @@ export default function ContactPage() {
             </div>
         </div>
     )
+}
+
+export default function ContactPage() {
+    return <ThemeView neon={<NeonContactPage />} atolye={<AtolyeContact />} />
 }

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, Syncopate, Noto_Sans_JP } from 'next/font/google'
+import { Funnel_Display, Funnel_Sans, JetBrains_Mono, Literata, Noto_Sans_JP, Space_Grotesk, Syncopate } from 'next/font/google'
 import './globals.css'
+import './themes/switch.css'
+import './themes/atolye/atolye.css'
 import AppShell from './components/AppShell'
+import { DEFAULT_THEME, THEME_SCRIPT } from './themes/config'
 import { LanguageProvider } from './context/LanguageContext'
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -9,6 +12,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
 const syncopate = Syncopate({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-syncopate' })
 const notoSansJP = Noto_Sans_JP({ weight: ['300', '700'], subsets: ['latin'], variable: '--font-noto-jp' })
+
+// Atölye temasının yazı tipleri. preload kapalı: neon temada boşuna indirilmez.
+const funnelDisplay = Funnel_Display({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-display', preload: false })
+const funnelSans = Funnel_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-funnel-sans', preload: false })
+const literata = Literata({ subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], variable: '--font-literata', preload: false })
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-jetbrains', preload: false })
 
 export const metadata: Metadata = {
     title: 'EDA DERYA TOPER',
@@ -26,14 +35,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="tr">
+        <html lang="tr" data-theme={DEFAULT_THEME} suppressHydrationWarning>
         <head>
+            <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
             <link
                 href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
                 rel="stylesheet"
             />
         </head>
-        <body className={`${spaceGrotesk.variable} ${syncopate.variable} ${notoSansJP.variable} font-['Space_Grotesk'] bg-[#120422] text-white`}>
+        <body className={`${spaceGrotesk.variable} ${syncopate.variable} ${notoSansJP.variable} ${funnelDisplay.variable} ${funnelSans.variable} ${literata.variable} ${jetbrainsMono.variable} font-['Space_Grotesk'] bg-[#120422] text-white`}>
         <LanguageProvider>
             <AppShell>{children}</AppShell>
         </LanguageProvider>

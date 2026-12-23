@@ -20,12 +20,12 @@ function ToolBtn({ active, onClick, title, children }: {
         <button type="button" title={title} onClick={onClick}
                 className="px-2 py-1 font-mono text-[11px] border transition-all"
                 style={{
-                    borderColor: active ? 'var(--neon-pink)' : 'rgba(255,255,255,0.1)',
-                    color: active ? 'var(--neon-pink)' : 'rgba(156,163,175,0.8)',
+                    borderColor: active ? 'var(--neon-pink)' : 'var(--ad-line, rgba(255,255,255,0.1))',
+                    color: active ? 'var(--neon-pink)' : 'var(--ad-muted, rgba(156,163,175,0.8))',
                     backgroundColor: active ? 'rgba(255,113,206,0.1)' : 'transparent',
                 }}
                 onMouseEnter={e => { if (!active) e.currentTarget.style.borderColor = 'var(--neon-cyan)' }}
-                onMouseLeave={e => { if (!active) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
+                onMouseLeave={e => { if (!active) e.currentTarget.style.borderColor = 'var(--ad-line, rgba(255,255,255,0.1))' }}
         >
             {children}
         </button>
@@ -64,7 +64,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
     return (
         <div className="min-h-[60vh] flex items-center justify-center">
             <div className="w-full max-w-sm p-8 border-2 backdrop-blur-xl"
-                 style={{ borderColor: 'var(--neon-purple)', boxShadow: '8px 8px 0px var(--neon-cyan)', backgroundColor: 'rgba(0,0,0,0.8)' }}>
+                 style={{ borderColor: 'var(--neon-purple)', boxShadow: '8px 8px 0px var(--neon-cyan)', backgroundColor: 'var(--ad-panel, rgba(0,0,0,0.8))' }}>
                 <div className="mb-8">
                     <div className="inline-block px-3 py-1 bg-[#ff71ce]/20 border border-[#fffb96] text-[#fffb96] font-mono text-[10px] tracking-[0.3em] uppercase mb-4">SYS://ADMIN_AUTH</div>
                     <h1 className="font-['Syncopate'] text-2xl font-bold" style={{ color: 'var(--neon-cyan)' }}>ADMIN<br />PANELİ</h1>
@@ -165,9 +165,9 @@ function PostEditor({ initialPost, onSaved, onCancel }: {
                 </div>
                 <button onClick={onCancel}
                         className="flex items-center gap-2 font-mono text-[11px] tracking-widest transition-colors"
-                        style={{ color: 'rgba(156,163,175,0.6)' }}
+                        style={{ color: 'var(--ad-muted, rgba(156,163,175,0.6))' }}
                         onMouseEnter={e => (e.currentTarget.style.color = 'var(--neon-cyan)')}
-                        onMouseLeave={e => (e.currentTarget.style.color = 'rgba(156,163,175,0.6)')}>
+                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--ad-muted, rgba(156,163,175,0.6))')}>
                     <span className="material-symbols-outlined text-base">arrow_back</span>
                     Listeye dön
                 </button>
@@ -175,7 +175,7 @@ function PostEditor({ initialPost, onSaved, onCancel }: {
 
             {/* Meta alanlar */}
             <div className="border-2 p-6 lg:p-8 backdrop-blur-xl space-y-5"
-                 style={{ borderColor: 'var(--neon-purple)', backgroundColor: 'rgba(0,0,0,0.6)' }}>
+                 style={{ borderColor: 'var(--neon-purple)', backgroundColor: 'var(--ad-panel, rgba(0,0,0,0.6))' }}>
                 <p className="font-mono text-[10px] tracking-widest" style={{ color: 'var(--neon-cyan)' }}>// META BİLGİLER</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="sm:col-span-2">
@@ -232,9 +232,9 @@ function PostEditor({ initialPost, onSaved, onCancel }: {
 
             {/* Tiptap editörü */}
             <div className="border-2 backdrop-blur-xl overflow-hidden"
-                 style={{ borderColor: 'var(--neon-purple)', backgroundColor: 'rgba(0,0,0,0.6)' }}>
+                 style={{ borderColor: 'var(--neon-purple)', backgroundColor: 'var(--ad-panel, rgba(0,0,0,0.6))' }}>
                 <div className="flex flex-wrap gap-1.5 p-3 border-b"
-                     style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(0,0,0,0.4)' }}>
+                     style={{ borderColor: 'var(--ad-line, rgba(255,255,255,0.08))', backgroundColor: 'var(--ad-panel, rgba(0,0,0,0.4))' }}>
                     <ToolBtn onClick={() => editor?.chain().focus().toggleBold().run()} active={editor?.isActive('bold')} title="Kalın">B</ToolBtn>
                     <ToolBtn onClick={() => editor?.chain().focus().toggleItalic().run()} active={editor?.isActive('italic')} title="İtalik"><em>I</em></ToolBtn>
                     <ToolBtn onClick={() => editor?.chain().focus().toggleCode().run()} active={editor?.isActive('code')} title="Inline kod">`</ToolBtn>
@@ -372,16 +372,16 @@ function PostList({ onNew, onEdit }: { onNew: () => void; onEdit: (post: Post) =
                     {posts.map(post => (
                         <div key={post.id}
                              className="flex items-center gap-4 border p-4 transition-all"
-                             style={{ borderColor: 'rgba(1,205,254,0.15)', backgroundColor: 'rgba(0,0,0,0.4)' }}
-                             onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(1,205,254,0.3)')}
-                             onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(1,205,254,0.15)')}>
+                             style={{ borderColor: 'var(--ad-line, rgba(1,205,254,0.15))', backgroundColor: 'var(--ad-panel, rgba(0,0,0,0.4))' }}
+                             onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--ad-line, rgba(1,205,254,0.3))')}
+                             onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--ad-line, rgba(1,205,254,0.15))')}>
 
                             {/* Yayın durumu — tıklanabilir */}
                             <button onClick={() => handleTogglePublish(post)}
                                     title={post.published ? 'Yayından kaldır' : 'Yayınla'}
                                     className="flex-shrink-0 w-3 h-3 rounded-full transition-all hover:scale-125"
                                     style={{
-                                        backgroundColor: post.published ? 'var(--neon-green)' : 'rgba(255,255,255,0.15)',
+                                        backgroundColor: post.published ? 'var(--neon-green)' : 'var(--ad-line, rgba(255,255,255,0.15))',
                                         boxShadow: post.published ? '0 0 6px var(--neon-green)' : 'none',
                                     }} />
 
@@ -397,7 +397,7 @@ function PostList({ onNew, onEdit }: { onNew: () => void; onEdit: (post: Post) =
                                     </span>
                                     {!post.published && (
                                         <span className="flex-shrink-0 font-mono text-[9px] border px-1.5 py-0.5 uppercase"
-                                              style={{ borderColor: 'rgba(156,163,175,0.3)', color: 'rgba(156,163,175,0.5)' }}>
+                                              style={{ borderColor: 'var(--ad-muted, rgba(156,163,175,0.3))', color: 'var(--ad-muted, rgba(156,163,175,0.5))' }}>
                                             taslak
                                         </span>
                                     )}
@@ -421,9 +421,9 @@ function PostList({ onNew, onEdit }: { onNew: () => void; onEdit: (post: Post) =
                                 </button>
                                 <button onClick={() => handleDelete(post.id)} disabled={deleting === post.id}
                                         className="flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[10px] tracking-widest transition-all"
-                                        style={{ borderColor: 'rgba(255,113,206,0.3)', color: 'rgba(255,113,206,0.5)', opacity: deleting === post.id ? 0.4 : 1 }}
+                                        style={{ borderColor: 'var(--neon-pink-soft, rgba(255,113,206,0.3))', color: 'var(--neon-pink-soft, rgba(255,113,206,0.5))', opacity: deleting === post.id ? 0.4 : 1 }}
                                         onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--neon-pink)'; e.currentTarget.style.color = 'var(--neon-pink)' }}
-                                        onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,113,206,0.3)'; e.currentTarget.style.color = 'rgba(255,113,206,0.5)' }}>
+                                        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--neon-pink-soft, rgba(255,113,206,0.3))'; e.currentTarget.style.color = 'var(--neon-pink-soft, rgba(255,113,206,0.5))' }}>
                                     <span className="material-symbols-outlined text-sm">delete</span>
                                 </button>
                             </div>
@@ -453,16 +453,16 @@ export default function AdminPage() {
     const handleSaved = () => { setEditingPost(undefined); setView('list') }
     const handleCancel = () => { setEditingPost(undefined); setView('list') }
 
-    if (!authed) return <LoginScreen onLogin={() => setAuthed(true)} />
+    if (!authed) return <div className="admin-root"><LoginScreen onLogin={() => setAuthed(true)} /></div>
 
     return (
-        <div>
+        <div className="admin-root">
             <div className="flex justify-end mb-6">
                 <button onClick={() => { sessionStorage.removeItem('admin_auth'); setAuthed(false) }}
                         className="font-mono text-[10px] tracking-widest transition-colors"
-                        style={{ color: 'rgba(156,163,175,0.4)' }}
+                        style={{ color: 'var(--ad-muted, rgba(156,163,175,0.4))' }}
                         onMouseEnter={e => (e.currentTarget.style.color = 'var(--neon-pink)')}
-                        onMouseLeave={e => (e.currentTarget.style.color = 'rgba(156,163,175,0.4)')}>
+                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--ad-muted, rgba(156,163,175,0.4))')}>
                     ÇIKIŞ
                 </button>
             </div>

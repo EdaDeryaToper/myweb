@@ -5,8 +5,10 @@ import Link from 'next/link'
 import { supabase, Post } from '../lib/supabase'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
+import { ThemeView } from '../themes/theme'
+import AtolyeBlog from '../themes/atolye/Blog'
 
-export default function BlogPage() {
+function NeonBlogPage() {
     const { language } = useLanguage()
     const t = translations[language]
     const [posts, setPosts] = useState<Post[]>([])
@@ -135,4 +137,8 @@ export default function BlogPage() {
             )}
         </div>
     )
+}
+
+export default function BlogPage() {
+    return <ThemeView neon={<NeonBlogPage />} atolye={<AtolyeBlog />} />
 }

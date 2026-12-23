@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation'
 import { translations } from '../translations'
 import type { Language } from '../types'
 import {useLanguage} from "@/app/context/LanguageContext";
+import { Only, ThemeSwitcher } from '../themes/theme'
+import { AtolyeFoot, AtolyeTop } from '../themes/atolye/Shell'
 
 const navItems = [
     { path: '/',         label: 'home',     icon: 'home' },
@@ -31,7 +33,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     )?.label.toUpperCase() || 'HOME'
 
     return (
-        <div className="relative min-h-screen flex overflow-hidden">
+        <div className="app-shell relative min-h-screen flex overflow-hidden">
+            <Only theme="neon">
             {/* Background */}
             <div className="fixed inset-0 grid-background z-0 opacity-40 pointer-events-none" />
             <div className="fixed bottom-0 left-0 right-0 z-0 flex justify-center pointer-events-none">
@@ -178,9 +181,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
             </aside>
+            </Only>
 
             {/* Main */}
-            <div className="relative z-10 flex-1 lg:ml-72 h-screen overflow-y-auto">
+            <div className="app-main relative z-10 flex-1 lg:ml-72 h-screen overflow-y-auto">
+                <Only theme="atolye"><AtolyeTop /></Only>
+                <Only theme="neon">
                 {/* Header */}
                 <header className="sticky top-0 z-30 bg-[#120422]/95 backdrop-blur-xl border-b border-[#01cdfe]/20 px-4 sm:px-8 lg:px-12 py-3">
                     <div className="flex justify-between items-center">
@@ -215,6 +221,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 </a>
                             </div>
 
+                            <ThemeSwitcher />
+
                             <button
                                 onClick={() => setLanguage(language === 'tr' ? 'en' : 'tr')}
                                 className="flex items-center gap-2 px-3 py-1.5 border border-[#fffb96]/30 bg-black/40 hover:bg-[#fffb96]/10 hover:border-[#fffb96] transition-all"
@@ -234,17 +242,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                 </header>
+                </Only>
 
                 {/* Page content */}
-                <div className="px-4 sm:px-8 lg:px-12 pt-8 pb-24 animate-[fadeSlide_0.5s_ease-out]">
+                <div id="icerik" className="app-content px-4 sm:px-8 lg:px-12 pt-8 pb-24 animate-[fadeSlide_0.5s_ease-out]">
                     {children}
                 </div>
 
+                <Only theme="atolye"><AtolyeFoot /></Only>
                 {/* Footer */}
+                <Only theme="neon">
                 <div className="hidden sm:block fixed bottom-4 right-8 z-50 pointer-events-none text-right font-mono text-[10px] text-[#ff71ce] opacity-60">
                     {t.system.latency}: 14ms<br />
                     {t.system.encryption}
                 </div>
+                </Only>
             </div>
 
             <style>{`

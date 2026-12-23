@@ -4,8 +4,10 @@ import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
 import { PROJECTS } from '../constants'
+import { ThemeView } from '../themes/theme'
+import AtolyeProjects from '../themes/atolye/Projects'
 
-export default function ProjectsPage() {
+function NeonProjectsPage() {
     const { language } = useLanguage()
     const t = translations[language]
 
@@ -84,4 +86,8 @@ export default function ProjectsPage() {
             </div>
         </div>
     )
+}
+
+export default function ProjectsPage() {
+    return <ThemeView neon={<NeonProjectsPage />} atolye={<AtolyeProjects />} />
 }

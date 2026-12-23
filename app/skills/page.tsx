@@ -4,8 +4,10 @@ import React from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
 import { SKILLS } from '../constants'
+import { ThemeView } from '../themes/theme'
+import AtolyeSkills from '../themes/atolye/Skills'
 
-export default function SkillsPage() {
+function NeonSkillsPage() {
     const { language } = useLanguage()
     const t = translations[language]
 
@@ -61,4 +63,8 @@ export default function SkillsPage() {
             </div>
         </div>
     )
+}
+
+export default function SkillsPage() {
+    return <ThemeView neon={<NeonSkillsPage />} atolye={<AtolyeSkills />} />
 }

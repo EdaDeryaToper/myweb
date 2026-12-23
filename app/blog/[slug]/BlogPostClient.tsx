@@ -9,6 +9,8 @@ import { createLowlight, common } from 'lowlight'
 import { Post } from '../../lib/supabase'
 import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
+import { ThemeView } from '../../themes/theme'
+import AtolyePost from '../../themes/atolye/Post'
 
 const lowlight = createLowlight(common)
 
@@ -43,7 +45,7 @@ function injectHeadingIds(tocItems: TocItem[]) {
     })
 }
 
-export default function BlogPostClient({ post }: { post: Post }) {
+function NeonPost({ post }: { post: Post }) {
     const { language } = useLanguage()
     const t = translations[language]
     const [readProgress, setReadProgress] = useState(0)
@@ -264,4 +266,8 @@ export default function BlogPostClient({ post }: { post: Post }) {
             </div>
         </>
     )
+}
+
+export default function BlogPostClient({ post }: { post: Post }) {
+    return <ThemeView neon={<NeonPost post={post} />} atolye={<AtolyePost post={post} />} />
 }

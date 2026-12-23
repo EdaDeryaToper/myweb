@@ -3,8 +3,10 @@
 import React from 'react'
 import { useLanguage } from './context/LanguageContext'
 import { translations } from './translations'
+import { ThemeView } from './themes/theme'
+import AtolyeHome from './themes/atolye/Home'
 
-export default function Home() {
+function NeonHome() {
   const { language } = useLanguage()
   const t = translations[language]
 
@@ -76,4 +78,8 @@ export default function Home() {
         </div>
       </div>
   )
+}
+
+export default function Home() {
+    return <ThemeView neon={<NeonHome />} atolye={<AtolyeHome />} />
 }
