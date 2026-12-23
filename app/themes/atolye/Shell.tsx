@@ -7,7 +7,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { ThemeSwitcher } from '../theme'
 import Arm from './Arm'
-import { copy, LINKS, ROUTES, TARGETS, type Route } from './copy'
+import { copy, LINKS, NAV, ROUTES, TARGETS, type Route } from './copy'
 
 const Mark = () => (
     <svg className="at-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
@@ -23,7 +23,7 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
     const c = copy[language]
     return (
         <ul className="at-chain">
-            {ROUTES.map(r => (
+            {NAV.map(r => (
                 <li key={r}>
                     <Link href={r} onClick={onNavigate} aria-current={isActive(r, pathname) ? 'page' : undefined}>{c.nav[r]}</Link>
                 </li>
@@ -50,7 +50,7 @@ function Bench({ route }: { route: Route }) {
     const home = route === '/'
     const lead = {
         '/': c.lead,
-        '/projects': '',
+        '/projects': c.projectsLead,
         '/skills': c.skillsLead,
         '/blog': t.blog.subtitle,
         '/publications': t.publications.subtitle,
@@ -61,13 +61,17 @@ function Bench({ route }: { route: Route }) {
         <div className={home ? 'at-bench at-bench-home' : 'at-bench'}>
             <div className="at-wrap">
                 <div className="at-title">
-                    {home ? <h1>Eda Derya<br />Toper</h1> : <h1>{c.nav[route]}</h1>}
-                    {home && <p className="at-role">{c.role}</p>}
+                    {home ? <h1>Eda Derya<br />Toper</h1> : <h1>{c.title[route] ?? c.nav[route]}</h1>}
+                    {home && <p className="at-role" lang="en">{c.role}</p>}
                     {lead && <p className="at-lead">{lead}</p>}
+                    {home && <p className="at-now">{c.now}</p>}
                 </div>
-                <div className="at-stage">
-                    <Arm target={TARGETS[route]} detailed={home} copy={c.arm} />
-                </div>
+                {/* Projeler sayfasında kol kendi projesinin içinde durur */}
+                {route !== '/projects' && (
+                    <div className="at-stage">
+                        <Arm target={TARGETS[route]} detailed={home} copy={c.arm} />
+                    </div>
+                )}
             </div>
         </div>
     )

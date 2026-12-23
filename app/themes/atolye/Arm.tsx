@@ -5,7 +5,16 @@ import { useTheme } from '../theme'
 import { A1, A2, A3, deg, descend, forward, inverse, reachable, WORKSPACE, type Point, type Pose } from './kinematics'
 
 type Phase = 'search' | 'send' | 'done'
-interface Copy { target: string; search: string; send: string; done: string }
+interface Copy { target: string; hint: string[]; search: string[]; send: string[]; done: string[] }
+
+// Bulut kürenin üstünde durur; küre yukarı çıkınca yana geçer. k: küçük ekranda
+// yazı okunsun diye bulutun büyütülme oranı.
+const cloudSpot = ([x, z]: Point, k = 1): Point => {
+    const half = 130 * k
+    const cx = z < 320 ? x - 26 : x > 20 ? x - half - 42 : x + half + 42
+    return [Math.min(370 - half, Math.max(half - 330, cx)), z < 320 ? z + 36 + 60 * k : z + 14]
+}
+const CLOUD = 'M-92 34C-126 34 -134 -2 -106 -12C-112 -44 -68 -58 -48 -38C-30 -66 24 -66 38 -40C62 -58 106 -42 100 -12C132 -6 126 34 92 34Z'
 
 const REST: Pose = [1.9, -1.35]
 const START: Point = forward(REST).tip
@@ -33,8 +42,9 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
     const active = useTheme() === 'atolye'
     const svg = useRef<SVGSVGElement>(null)
     const [phase, setPhase] = useState<Phase>('search')
+    const [touched, setTouched] = useState(false)
     const sim = useRef({
-        goal: START, ball: START,
+        goal: START, ball: START, cloud: cloudSpot(START), k: 1,
         ghost: REST, real: REST, order: REST,
         speed: [0, 0] as Pose, phase: 'search' as Phase, ticks: 0, frame: 0,
     })
@@ -52,6 +62,10 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
         set('cable', 'd', cable(s.real))
         set('ball', 'transform', `translate(${s.ball[0].toFixed(2)} ${(-s.ball[1]).toFixed(2)})`)
 
+        const [cx, cz] = s.cloud, [px, pz] = s.ball
+        set('cloud', 'transform', `translate(${cx.toFixed(1)} ${(-cz).toFixed(1)})`)
+        ;[0.34, 0.52].forEach((k, i) => set(`puff${i}`, 'transform', `translate(${(px + (cx - px) * k).toFixed(1)} ${(-pz - (cz - pz) * k).toFixed(1)})`))
+
         const [t2, t3] = s.ghost
         const { elbow } = forward(s.ghost)
         set('a2', 'd', wedge(0, A1, 62, 0, t2))
@@ -65,9 +79,8 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
             el.textContent = text
         }
         label('l2', 82 * Math.cos(t2 * 0.35), A1 + 82 * Math.sin(t2 * 0.35), `θ₂ ${angle(t2)}`)
-        // Uzantı çizgisinin ucunda, ön kolun karşı tarafında dursun ki çizimin üstüne binmesin
-        const m = t2 + 0.2
-        label('l3', elbow[0] + 98 * Math.cos(m), elbow[1] + 98 * Math.sin(m) - 4, `θ₃ ${angle(t3)}`)
+        // Dirseğin sol üstünde: kolun ve bulutun dışında kalır
+        label('l3', elbow[0] - 34, elbow[1] + 30, `θ₃ ${angle(t3)}`)
     }, [])
 
     const run = useCallback(() => {
@@ -76,6 +89,7 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
 
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             s.ball = s.goal
+            s.cloud = cloudSpot(s.goal, s.k)
             s.ghost = s.real = s.order = inverse(s.goal)
             draw()
             enter('done')
@@ -87,6 +101,8 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
             s.ball = [s.ball[0] + (s.goal[0] - s.ball[0]) * 0.22, s.ball[1] + (s.goal[1] - s.ball[1]) * 0.22]
             const still = Math.hypot(s.goal[0] - s.ball[0], s.goal[1] - s.ball[1]) < 0.4
             if (still) s.ball = s.goal
+            const spot = cloudSpot(s.ball, s.k), drift = Math.hypot(spot[0] - s.cloud[0], spot[1] - s.cloud[1])
+            s.cloud = [s.cloud[0] + (spot[0] - s.cloud[0]) * 0.09, s.cloud[1] + (spot[1] - s.cloud[1]) * 0.09]
 
             // Sanal kol: gradyan inişi
             const step = descend(s.ghost, s.ball, 0.085)
@@ -112,7 +128,7 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
 
             if (!still || !caught) enter('search')
             else enter(moving ? 'send' : 'done')
-            s.frame = !still || !caught || moving || step.error > 0.2 && s.ticks < 300 ? requestAnimationFrame(tick) : 0
+            s.frame = !still || !caught || moving || drift > 0.5 || step.error > 0.2 && s.ticks < 300 ? requestAnimationFrame(tick) : 0
         }
         s.frame = requestAnimationFrame(tick)
     }, [draw])
@@ -120,6 +136,12 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
     const aim = useCallback((p: Point) => {
         sim.current.goal = reachable(p)
         sim.current.ticks = 0
+        const box = svg.current
+        if (box?.clientWidth) {
+            const scale = Math.min(box.clientWidth / 640, box.clientHeight / 470)
+            sim.current.k = Math.min(1.6, Math.max(1, 0.9 / scale))
+            box.style.setProperty('--cloud', sim.current.k.toFixed(2))
+        }
         run()
     }, [run])
 
@@ -143,15 +165,18 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
         const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
         return [p.x, -p.y]
     }
-    const place = (e: React.PointerEvent | React.MouseEvent) => { const p = locate(e); if (p) aim(p) }
+    const place = (e: React.PointerEvent | React.MouseEvent) => { const p = locate(e); if (p) { setTouched(true); aim(p) } }
 
     const onKeyDown = (e: React.KeyboardEvent) => {
         const d = ({ ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, 16], ArrowDown: [0, -16] } as Record<string, Point>)[e.key]
         if (!d) return
         e.preventDefault()
+        setTouched(true)
         const { goal } = sim.current
         aim([goal[0] + d[0], goal[1] + d[1]])
     }
+
+    const words = touched ? copy[phase] : copy.hint
 
     return (
         <div className={`at-arm${detailed ? ' at-arm-detailed' : ''}`}>
@@ -159,8 +184,8 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
                 <defs>
                     <linearGradient id="at-cyl" x1="0" x2="1">
                         <stop offset="0" stopColor="#ffffff" />
-                        <stop offset="0.55" stopColor="#f3eff4" />
-                        <stop offset="1" stopColor="#bdb1c4" />
+                        <stop offset="0.55" stopColor="#f1f4f3" />
+                        <stop offset="1" stopColor="#b4bcbb" />
                     </linearGradient>
                     <radialGradient id="at-ball" cx="0.36" cy="0.3" r="0.8">
                         <stop offset="0" stopColor="#ee79b4" />
@@ -176,26 +201,26 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
                 <g aria-hidden="true" pointerEvents="none">
                     <path data-k="cable" d={INITIAL.cable} fill="none" stroke="#6d4a63" strokeWidth="3.5" strokeLinecap="round" />
                     <path d="M-70 0V-66C-70 -84 -44 -92 0 -92S70 -84 70 -66V0Z" fill="url(#at-cyl)" />
-                    <path d="M-70 -66C-70 -52 -40 -46 0 -46S70 -52 70 -66" fill="none" stroke="#c9bfce" strokeWidth="1.5" />
-                    <path d="M-46 -72C-52 -112 -42 -166 0 -168S52 -116 46 -70C30 -62 -28 -62 -46 -72Z" fill="#cfc5d4" />
+                    <path d="M-70 -66C-70 -52 -40 -46 0 -46S70 -52 70 -66" fill="none" stroke="#c2c9c8" strokeWidth="1.5" />
+                    <path d="M-46 -72C-52 -112 -42 -166 0 -168S52 -116 46 -70C30 -62 -28 -62 -46 -72Z" fill="#cad1d0" />
                     <g transform="translate(5 5)">
-                        <path data-k="r1" transform={INITIAL.j1} d={UPPER} fill="#b3a6bb" />
-                        <path data-k="r2" transform={INITIAL.j2} d={FORE} fill="#b3a6bb" />
+                        <path data-k="r1" transform={INITIAL.j1} d={UPPER} fill="#a7b0af" />
+                        <path data-k="r2" transform={INITIAL.j2} d={FORE} fill="#a7b0af" />
                     </g>
                     <g data-k="r1" transform={INITIAL.j1}>
-                        <path d={UPPER} fill="#fbf9fc" />
-                        <circle r="13" fill="#e4dde7" />
-                        <circle r="4" fill="#8d7f97" />
-                        <circle cx="86" cy="-1" r="3" fill="#b3a6bb" />
+                        <path d={UPPER} fill="#fcfdfc" />
+                        <circle r="13" fill="#dfe4e3" />
+                        <circle r="4" fill="#7b8584" />
+                        <circle cx="86" cy="-1" r="3" fill="#a7b0af" />
                         <rect x={A2 - 62} y="-15" width="46" height="30" rx="2.5" fill="#33273f" />
                         <rect x={A2 - 56} y="-9" width="20" height="18" rx="1" fill="#c12f7b" />
                     </g>
-                    <path d="M-34 -70C-40 -84 -36 -102 -20 -106C-6 -109 4 -100 18 -101C36 -102 42 -86 38 -70C22 -64 -20 -64 -34 -70Z" fill="#f6f2f7" />
+                    <path d="M-34 -70C-40 -84 -36 -102 -20 -106C-6 -109 4 -100 18 -101C36 -102 42 -86 38 -70C22 -64 -20 -64 -34 -70Z" fill="#f5f7f6" />
                     <g data-k="r2" transform={INITIAL.j2}>
-                        <path d={`${FORE}${SLOT}`} fillRule="evenodd" fill="#fbf9fc" />
-                        <circle r="13" fill="none" stroke="#a99bb2" strokeWidth="2" strokeDasharray="4.8 5.4" />
-                        <circle r="4.5" fill="#8d7f97" />
-                        <circle cx="58" r="2.5" fill="#b3a6bb" />
+                        <path d={`${FORE}${SLOT}`} fillRule="evenodd" fill="#fcfdfc" />
+                        <circle r="13" fill="none" stroke="#98a3a2" strokeWidth="2" strokeDasharray="4.8 5.4" />
+                        <circle r="4.5" fill="#7b8584" />
+                        <circle cx="58" r="2.5" fill="#a7b0af" />
                     </g>
                 </g>
 
@@ -221,7 +246,21 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
                 {detailed && (
                     <g className="at-angles" aria-hidden="true">
                         <text data-k="l2" />
-                        <text data-k="l3" textAnchor="middle" />
+                        <text data-k="l3" textAnchor="end" />
+                    </g>
+                )}
+
+                {detailed && (
+                    <g className="at-cloud" aria-hidden="true" pointerEvents="none">
+                        <circle data-k="puff0" r="5" />
+                        <circle data-k="puff1" r="8" />
+                        <g data-k="cloud">
+                            <g>
+                                <path d={CLOUD} />
+                                <text textAnchor="middle" y="-10">{words[0]}</text>
+                                <text textAnchor="middle" y="13">{words[1]}</text>
+                            </g>
+                        </g>
                     </g>
                 )}
 
@@ -241,11 +280,6 @@ export default function Arm({ target, detailed, copy }: { target: Point; detaile
                     <circle r="14" fill="url(#at-ball)" />
                 </g>
             </svg>
-            {detailed && (
-                <ol className="at-phase" data-phase={phase}>
-                    {(['search', 'send', 'done'] as const).map(p => <li key={p} aria-current={p === phase ? 'step' : undefined}>{copy[p]}</li>)}
-                </ol>
-            )}
         </div>
     )
 }

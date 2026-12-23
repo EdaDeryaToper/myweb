@@ -1,53 +1,64 @@
 "use client"
 
-import React from 'react'
-import { SKILLS } from '../../constants'
+import React, { useState } from 'react'
+import { useLanguage } from '../../context/LanguageContext'
+import { copy } from './copy'
+import { EDUCATION, ROLES, SKILL_GROUPS } from './cv'
 
-// Aynı içerik, okunur yazımla. Listede olmayan ad alt çizgisi boşluğa çevrilerek yazılır.
-const NAMES: Record<string, string> = {
-    'ASP.NET_CORE': 'ASP.NET Core',
-    PYTHON: 'Python',
-    REACT_NEXT: 'React, Next.js',
-    DATABASE_SYSTEMS: 'Database systems',
-    MESSAGE_BROKERS: 'Message brokers',
-    DEVOPS_TOOLS: 'DevOps tools',
-}
-
-const at = (r: number, level: number) => {
-    const a = Math.PI * (1 - level / 100)
-    return `${(100 + r * Math.cos(a)).toFixed(1)} ${(96 - r * Math.sin(a)).toFixed(1)}`
-}
-
-// Seviye, 0-180 derece dönen bir servonun açısı olarak çizilir.
-function Servo({ level }: { level: number }) {
-    return (
-        <svg viewBox="15 3 178 109" aria-hidden="true">
-            <path d={`M${at(84, 0)}A84 84 0 0 1 ${at(84, 100)}Z`} className="at-dial" />
-            {[0, 25, 50, 75, 100].map(l => <path key={l} d={`M${at(76, l)}L${at(84, l)}`} className="at-tick" />)}
-            <path d={`M${at(84, 0)}A84 84 0 0 1 ${at(84, level)}`} className="at-sweep" />
-            <path d="M74 112V100C74 82 126 82 126 100V112Z" className="at-hub" />
-            <path d={`M100 96L${at(66, level)}`} className="at-link-edge" />
-            <path d={`M100 96L${at(66, level)}`} className="at-link" />
-            <circle cx="100" cy="96" r="4" className="at-pin" />
-            <circle r="7.5" transform={`translate(${at(84, level)})`} className="at-dot" />
-        </svg>
-    )
-}
+const USED = new Set(ROLES.flatMap(r => r.tech))
 
 export default function AtolyeSkills() {
+    const { language } = useLanguage()
+    const c = copy[language]
+    const [picked, setPicked] = useState<string | null>(null)
+
     return (
-        <div className="at-wrap at-section">
-            <ul className="at-skills" lang="en">
-                {SKILLS.map(s => (
-                    <li key={s.name}>
-                        <Servo level={s.level} />
-                        <div>
-                            <h2>{NAMES[s.name] ?? s.name.replace(/_/g, ' ')} <span>{s.level}</span></h2>
-                            <p>{s.subtext.split('//').map(x => x.trim()).join(', ')}</p>
-                        </div>
-                    </li>
+        <div className="at-wrap at-cv" data-picked={picked ? '' : undefined}>
+            <section className="at-groups">
+                {SKILL_GROUPS.map(g => (
+                    <div key={g.name.en}>
+                        <h2>{g.name[language]}</h2>
+                        <ul lang="en">
+                            {g.items.map(s => (
+                                <li key={s}>
+                                    {USED.has(s)
+                                        ? <button type="button" aria-pressed={picked === s} onClick={() => setPicked(picked === s ? null : s)}>{s}</button>
+                                        : <span>{s}</span>}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 ))}
-            </ul>
+                <div>
+                    <h2>{c.foreign}</h2>
+                    <p>{c.english}</p>
+                </div>
+            </section>
+
+            <section className="at-roles">
+                <h2>{c.experience}</h2>
+                <ol>
+                    {ROLES.map(r => (
+                        <li key={r.id} data-hit={picked && r.tech.includes(picked) ? '' : undefined}>
+                            <p className="at-when">{r.when[language]}</p>
+                            <h3>{r.title[language]}</h3>
+                            <p className="at-place">{r.place[language]}</p>
+                            <p>{r.text[language]}</p>
+                            {picked && r.tech.includes(picked) && <p className="at-hit">{c.usedHere.replace('{x}', picked)}</p>}
+                        </li>
+                    ))}
+                </ol>
+                <h2>{c.education}</h2>
+                <ol>
+                    {EDUCATION.map(e => (
+                        <li key={e.when}>
+                            <p className="at-when">{e.when}</p>
+                            <h3>{e.title[language]}</h3>
+                            <p className="at-place">{e.place[language]}</p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
         </div>
     )
 }

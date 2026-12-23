@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { PUBLICATION } from '../../publications/data'
 import { copy } from './copy'
+import { PAPER_FACTS } from './cv'
 
 export default function AtolyePublications() {
     const { language } = useLanguage()
@@ -36,6 +37,7 @@ export default function AtolyePublications() {
             <div className="at-paper-body">
                 <div className="at-paper-side">
                     <p lang="en"><b>{PUBLICATION.journal}</b><br />{PUBLICATION.vol}</p>
+                    <p>{c.indexed}<br /><a href={`https://doi.org/${PAPER_FACTS.doi}`} target="_blank" rel="noopener noreferrer">DOI {PAPER_FACTS.doi}</a><br />{c.thesis} {PAPER_FACTS.thesis}</p>
                     <h3>{c.authors}</h3>
                     <ul>{PUBLICATION.authors.map(a => <li key={a.name}>{a.name}</li>)}</ul>
                     <p lang="en">{PUBLICATION.affiliation}</p>

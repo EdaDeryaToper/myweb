@@ -16,7 +16,7 @@ html[data-theme='atolye'] [data-only='neon'] { display: none; }
 }
 .theme-swatch { width: 16px; height: 16px; flex: none; border-radius: 50%; }
 .theme-swatch-neon { background: linear-gradient(#ff71ce 50%, #01cdfe 50%); box-shadow: inset 0 0 0 3px #120422, 0 0 0 1px #b967ff; }
-.theme-swatch-atolye { background: radial-gradient(circle at 66% 36%, #b3246c 0 3px, transparent 3.6px), linear-gradient(#e2dce3 62%, #38274a 62%); box-shadow: 0 0 0 1px #a99bb0; }
+.theme-swatch-atolye { background: radial-gradient(circle at 66% 36%, #b3246c 0 3px, transparent 3.6px), linear-gradient(#e4e6e2 62%, #16393a 62%); box-shadow: 0 0 0 1px #98a3a2; }
 
 /* Neon görünümü: dil düğmesiyle aynı dil */
 html[data-theme='neon'] .theme-switch { border: 1px solid rgba(255, 113, 206, 0.35); background: rgba(0, 0, 0, 0.4); }

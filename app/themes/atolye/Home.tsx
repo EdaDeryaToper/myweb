@@ -3,48 +3,59 @@
 import React from 'react'
 import Link from 'next/link'
 import { useLanguage } from '../../context/LanguageContext'
-import { translations } from '../../translations'
 import { PUBLICATION } from '../../publications/data'
 import { copy } from './copy'
-import { PostList, usePosts } from './Blog'
+import { PROJECTS, ROLES } from './cv'
+import Simulation, { type SimId } from './Simulation'
+import Stack from './Stack'
 
 export default function AtolyeHome() {
     const { language } = useLanguage()
     const c = copy[language]
-    const t = translations[language]
-    const { posts } = usePosts(3)
 
     return (
         <>
-            <section className="at-front">
+            <Stack />
+
+            <section className="at-wrap at-home-projects">
+                <header>
+                    <h2>{c.projectsTitle}</h2>
+                    <Link href="/projects" className="at-button">{c.allProjects}</Link>
+                </header>
+                <ul>
+                    {PROJECTS.filter(p => p.id !== 'arm').map(p => (
+                        <li key={p.id}>
+                            <Link href={`/projects#${p.id}`}>
+                                <Simulation id={p.id as SimId} title={p.title[language]} still />
+                                <span><b>{p.title[language]}</b>{p.where[language]}, {p.when[language]}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="at-paper-band">
                 <div className="at-wrap">
-                    <ul>
-                        <li>{t.home.location}</li>
-                        <li>{t.home.specialization}</li>
-                        <li>{t.home.availability}</li>
-                    </ul>
-                    <p className="at-hint">{c.arm.hint} <Link href="/publications">{c.arm.source}</Link></p>
-                </div>
-            </section>
-
-            <section className="at-wrap at-paper-intro">
-                <h2>{c.paperIntro}</h2>
-                <div>
-                    <Link href="/publications" className="at-big" lang="en">{PUBLICATION.title}</Link>
-                    <p lang="en">{PUBLICATION.journal}<br />{PUBLICATION.vol}</p>
-                    <Link href="/publications" className="at-button">{c.readPaper}</Link>
-                </div>
-            </section>
-
-            {posts.length > 0 && (
-                <section className="at-wrap at-latest">
-                    <h2>{c.latest}</h2>
+                    <h2>{c.paperIntro}</h2>
                     <div>
-                        <PostList posts={posts} />
-                        <Link href="/blog" className="at-button">{c.allPosts}</Link>
+                        <Link href="/publications" className="at-big" lang="en">{PUBLICATION.title}</Link>
+                        <p>{c.paperNote}</p>
+                        <Link href="/publications" className="at-button">{c.readPaper}</Link>
                     </div>
-                </section>
-            )}
+                </div>
+            </section>
+
+            <section className="at-wrap at-home-roles">
+                <h2>{c.experience}</h2>
+                <div>
+                    <ol>
+                        {ROLES.map(r => (
+                            <li key={r.id}><span>{r.when[language]}</span><b>{r.title[language]}</b><span>{r.place[language]}</span></li>
+                        ))}
+                    </ol>
+                    <Link href="/skills" className="at-button">{c.seeExperience}</Link>
+                </div>
+            </section>
         </>
     )
 }
