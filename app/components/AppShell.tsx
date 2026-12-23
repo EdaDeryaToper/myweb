@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { translations } from '../translations'
@@ -17,10 +17,32 @@ const navItems = [
     { path: '/contact',  label: 'contact',  icon: 'send' },
 ]
 
+/** Bağlantıya tıklanınca yeni sayfa en üstten açılır. Geri/ileri tuşunda tarayıcı eski yere döner,
+ *  #bölüm bağlantıları da kendi bölümüne gider. */
+function useTopOnNavigate(pathname: string | null) {
+    const shown = useRef(pathname)
+    const popped = useRef<string | null>(null)
+    useEffect(() => {
+        const onPop = () => { popped.current = window.location.pathname }
+        window.addEventListener('popstate', onPop)
+        return () => window.removeEventListener('popstate', onPop)
+    }, [])
+    useLayoutEffect(() => {
+        if (shown.current === pathname) return
+        shown.current = pathname
+        const back = popped.current === pathname
+        popped.current = null
+        if (back || window.location.hash) return
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'instant' }) // neonda kayan alan
+    }, [pathname])
+}
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const { language, setLanguage } = useLanguage()
     const pathname = usePathname()
+    useTopOnNavigate(pathname)
     const t = translations[language]
 
     const currentPath = navItems.find(item =>
