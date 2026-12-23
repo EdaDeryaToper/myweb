@@ -11,17 +11,18 @@ const ICONS: Record<string, React.ReactNode> = {
     'Google Scholar': <g {...line}><path d="M12 4 1.500 9.500 12 15l10.500-5.500z" /><path d="M6 12v5c3 3 9 3 12 0v-5M22.500 9.500V16" /></g>,
 }
 
-/** Sol üst köşe: neondaki terminal işareti ve yanında bağlantı ikonları. */
+/** Sol üst köşe: imleci yanıp sönen terminal işareti, sırayla yanan bağlantı ikonlarını gösterir. */
 export default function Social() {
     return (
         <div className="at-social">
             <svg className="at-prompt" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
                 <path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v10h16V8z" fillRule="evenodd" />
-                <path {...line} strokeWidth="2" d="M6.500 10.500 9 13l-2.500 2.500M12.500 15.500h5" />
+                <path {...line} strokeWidth="2" className="at-chevron" d="M6.500 10.500 9 13l-2.500 2.500" />
+                <path {...line} strokeWidth="2" className="at-cursor" d="M12.500 15.500h5" />
             </svg>
             <ul>
-                {LINKS.map(l => (
-                    <li key={l.href}>
+                {LINKS.map((l, i) => (
+                    <li key={l.href} style={{ '--i': i } as React.CSSProperties}>
                         <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
                             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">{ICONS[l.label]}</svg>
                         </a>
