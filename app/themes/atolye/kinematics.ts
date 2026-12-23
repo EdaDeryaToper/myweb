@@ -52,9 +52,42 @@ export function descend(p: Pose, target: Point, rate: number): { pose: Pose; err
     const f = miss(p, target)
     const g2 = (miss([p[0] + EPS, p[1]], target) - f) / EPS
     const g3 = (miss([p[0], p[1] + EPS], target) - f) / EPS
-    const k = (rate * f) / (g2 * g2 + g3 * g3 + 400)
-    const pose = limit([p[0] - k * g2, p[1] - k * g3])
-    return { pose, error: miss(pose, target) }
+    // Adım hatayı büyütüyorsa yarıya iner; yoksa kol hedefin çevresinde salınır
+    for (let k = (rate * f) / (g2 * g2 + g3 * g3 + 400), n = 0; n < 8; k /= 2, n++) {
+        const pose = limit([p[0] - k * g2, p[1] - k * g3])
+        const error = miss(pose, target)
+        if (error < f) return { pose, error }
+    }
+    return { pose: p, error: f }
+}
+
+export interface Arms { ball: Point; ghost: Pose; real: Pose; speed: Pose; ticks: number; locked: boolean }
+
+/** Saniyenin 1/60'ı: sanal kol hedefi arar, bulunca kilitlenir; gerçek kol ancak o zaman peşinden gider. */
+export function advance(s: Arms): { found: boolean; moving: boolean } {
+    const exact = inverse(s.ball)
+    const step = descend(s.ghost, s.ball, 0.085)
+    s.ticks++
+    s.locked = s.locked ? step.error < 45 : step.error < 10 || s.ticks > 50
+    let found = s.locked
+    if (s.locked) {
+        // Son yaklaşma tam çözüme doğrudur: iki kol birebir üst üste oturur
+        const pull = (i: 0 | 1) => Math.abs(exact[i] - s.ghost[i]) < 0.0008 ? exact[i] : s.ghost[i] + (exact[i] - s.ghost[i]) * 0.14
+        s.ghost = [pull(0), pull(1)]
+        found = s.ghost[0] === exact[0] && s.ghost[1] === exact[1]
+    } else s.ghost = step.pose
+
+    // Gerçek kol: ters kinematikten gelen açılara servo gibi yaklaşır
+    const next: Pose = [...s.real]
+    let moving = false
+    for (const i of [0, 1] as const) {
+        const gap = s.locked ? exact[i] - s.real[i] : 0
+        s.speed[i] = (s.speed[i] + gap * 0.012) * 0.82
+        next[i] += s.speed[i]
+        if (Math.abs(gap) > 0.0015 || Math.abs(s.speed[i]) > 0.0004) moving = true
+    }
+    s.real = moving || !s.locked ? next : exact
+    return { found, moving }
 }
 
 /** Çalışma alanının sınırı (SVG yolu, y aşağı doğru). */

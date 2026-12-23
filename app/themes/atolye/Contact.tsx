@@ -8,8 +8,9 @@ import { CV_FILE } from './cv'
 import type { Point } from './kinematics'
 
 // Panelde her satırın ortasına denk gelen yükseklik ve kolun orada uzanabildiği yer
+const TOP = (500 - LINKS.length * 76) / 2
 const SPOTS: Point[] = LINKS.map((_, i) => {
-    const z = (500 - 94 - i * 76) / 1.0638
+    const z = (500 - TOP - 34 - i * 76) / 1.0638
     return [Math.sqrt(312 ** 2 - (z - 130) ** 2), z]
 })
 
@@ -22,7 +23,7 @@ export default function AtolyeContact() {
         <div className="at-wrap at-contact">
             <div className="at-reach">
                 <Arm target={SPOTS[on]} detailed={false} copy={c.arm} />
-                <ul>
+                <ul style={{ '--top': `${TOP}px` } as React.CSSProperties}>
                     {LINKS.map((l, i) => (
                         <li key={l.href} data-on={i === on ? '' : undefined} style={{ '--x': SPOTS[i][0].toFixed(1) } as React.CSSProperties}>
                             <a href={l.href} target="_blank" rel="noopener noreferrer" onPointerEnter={() => setOn(i)} onFocus={() => setOn(i)}>

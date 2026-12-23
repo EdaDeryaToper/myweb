@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTheme } from '../theme'
 import type { Theme } from '../config'
-import { A1, A2, A3, deg, descend, forward, inverse, reachable, WORKSPACE, type Point, type Pose } from './kinematics'
+import { A1, A2, A3, advance, deg, forward, inverse, reachable, WORKSPACE, type Point, type Pose } from './kinematics'
 
 type Phase = 'search' | 'send' | 'done'
 interface Copy { target: string; hint: string[]; search: string[]; send: string[]; done: string[] }
@@ -46,7 +46,7 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
     const [touched, setTouched] = useState(false)
     const sim = useRef({
         goal: START, ball: START, cloud: cloudSpot(START), k: 1,
-        ghost: REST, real: REST, order: REST,
+        ghost: REST, real: REST, locked: false,
         speed: [0, 0] as Pose, phase: 'search' as Phase, ticks: 0, frame: 0,
     })
 
@@ -91,45 +91,35 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             s.ball = s.goal
             s.cloud = cloudSpot(s.goal, s.k)
-            s.ghost = s.real = s.order = inverse(s.goal)
+            s.ghost = s.real = inverse(s.goal)
             draw()
             enter('done')
             return
         }
         if (s.frame) return
-        const tick = () => {
-            // Küre hedefe süzülür
-            s.ball = [s.ball[0] + (s.goal[0] - s.ball[0]) * 0.22, s.ball[1] + (s.goal[1] - s.ball[1]) * 0.22]
-            const still = Math.hypot(s.goal[0] - s.ball[0], s.goal[1] - s.ball[1]) < 0.4
-            if (still) s.ball = s.goal
-            const spot = cloudSpot(s.ball, s.k), drift = Math.hypot(spot[0] - s.cloud[0], spot[1] - s.cloud[1])
-            s.cloud = [s.cloud[0] + (spot[0] - s.cloud[0]) * 0.09, s.cloud[1] + (spot[1] - s.cloud[1]) * 0.09]
+        let last = performance.now(), owed = 0
+        const tick = (now: number) => {
+            // Hız ekranın tazeleme hızına bağlı olmasın: hesap saniyede 60 adımdır
+            owed = Math.min(owed + (now - last) * 0.06, 4)
+            last = now
+            for (; owed >= 1; owed--) {
+                // Küre hedefe süzülür
+                s.ball = [s.ball[0] + (s.goal[0] - s.ball[0]) * 0.22, s.ball[1] + (s.goal[1] - s.ball[1]) * 0.22]
+                const still = Math.hypot(s.goal[0] - s.ball[0], s.goal[1] - s.ball[1]) < 0.4
+                if (still) s.ball = s.goal
+                const spot = cloudSpot(s.ball, s.k), drift = Math.hypot(spot[0] - s.cloud[0], spot[1] - s.cloud[1])
+                s.cloud = [s.cloud[0] + (spot[0] - s.cloud[0]) * 0.09, s.cloud[1] + (spot[1] - s.cloud[1]) * 0.09]
 
-            // Sanal kol: gradyan inişi
-            const step = descend(s.ghost, s.ball, 0.085)
-            s.ghost = step.pose
-            s.ticks++
-            const caught = step.error < 2.5 || s.ticks > 260
-            if (caught && still) {
-                if (s.ticks > 260) s.ghost = inverse(s.ball)
-                s.order = inverse(s.ball)
+                const { found, moving } = advance(s)
+                enter(!s.locked ? 'search' : moving || !still ? 'send' : 'done')
+                if (still && found && !moving && drift < 0.5) {
+                    draw()
+                    s.frame = 0
+                    return
+                }
             }
-
-            // Gerçek kol: ters kinematikten gelen açılara servo gibi yaklaşır
-            let moving = false
-            const next: Pose = [...s.real]
-            for (const i of [0, 1] as const) {
-                const gap = s.order[i] - s.real[i]
-                s.speed[i] = (s.speed[i] + gap * 0.012) * 0.82
-                next[i] += s.speed[i]
-                if (Math.abs(gap) > 0.0015 || Math.abs(s.speed[i]) > 0.0004) moving = true
-            }
-            s.real = moving ? next : s.order
             draw()
-
-            if (!still || !caught) enter('search')
-            else enter(moving ? 'send' : 'done')
-            s.frame = !still || !caught || moving || drift > 0.5 || step.error > 0.2 && s.ticks < 300 ? requestAnimationFrame(tick) : 0
+            s.frame = requestAnimationFrame(tick)
         }
         s.frame = requestAnimationFrame(tick)
     }, [draw])

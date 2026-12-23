@@ -113,7 +113,6 @@ export const TARGETS: Record<Route, Point> = {
 export const LINKS = [
     { label: 'GitHub', href: 'https://github.com/edaderyatoper', note: 'edaderyatoper' },
     { label: 'LinkedIn', href: 'https://linkedin.com/in/eda-derya-toper', note: 'eda-derya-toper' },
-    { label: 'X', href: 'https://x.com/ToperEda', note: '@ToperEda' },
     { label: 'ResearchGate', href: 'https://www.researchgate.net/profile/Eda-Toper', note: 'Eda-Toper' },
     { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=rDU7kuUAAAAJ', note: 'Eda Derya Toper' },
 ]
