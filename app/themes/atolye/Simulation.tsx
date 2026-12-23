@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { useTheme } from '../theme'
 import type { Theme } from '../config'
 import type { ProjectId } from './cv'
-import { Drawer, font, Queue, Tracker, Workflow, type Labels, type Sim } from './sims'
+import { Drawer, font, Queue, Reader, Tracker, Workflow, type Labels, type Sim } from './sims'
 
 export type SimId = Exclude<ProjectId, 'arm'>
 
@@ -13,21 +13,23 @@ const LABELS: Record<'tr' | 'en', Record<SimId, Labels>> = {
     tr: {
         workflow: { start: 'Başvuru geldi', cond: 'Onaylandı mı?', doc: 'Belge oluştur', sms: 'SMS gönder', push: 'Bildirim gönder', yes: 'Evet', no: 'Hayır' },
         kafka: { wait: 'Bekleyen', handled: 'İşlenen', topic: 'Kuyruk', consumer: 'Tüketici' },
+        ocr: { list: 'Okunan' },
         draw: { empty: 'Buraya çiz' },
         track: { circle: 'Pembe daire', square: 'Sarı kare', triangle: 'Yeşil üçgen', small: 'Küçük daire' },
     },
     en: {
         workflow: { start: 'New application', cond: 'Approved?', doc: 'Create document', sms: 'Send SMS', push: 'Send notification', yes: 'Yes', no: 'No' },
         kafka: { wait: 'Waiting', handled: 'Handled', topic: 'Queue', consumer: 'Consumers' },
+        ocr: { list: 'Read' },
         draw: { empty: 'Draw here' },
         track: { circle: 'Pink circle', square: 'Yellow square', triangle: 'Green triangle', small: 'Small circle' },
     },
 }
 const UI = {
-    tr: { run: 'Çalıştır', yes: 'Koşul: Evet', no: 'Koşul: Hayır', rate: 'Gelen mesaj', consumers: 'Tüketici', less: 'Tüketici azalt', more: 'Tüketici ekle', bad: 'Bozuk mesaj yolla', clear: 'Kâğıdı temizle', sample: 'Örneği çiz', next: 'Hedefi değiştir', aria: 'Etkileşimli simülasyon' },
-    en: { run: 'Run', yes: 'Condition: Yes', no: 'Condition: No', rate: 'Incoming messages', consumers: 'Consumers', less: 'Remove a consumer', more: 'Add a consumer', bad: 'Send a bad message', clear: 'Clear the paper', sample: 'Draw the sample', next: 'Change target', aria: 'Interactive simulation' },
+    tr: { run: 'Çalıştır', yes: 'Koşul: Evet', no: 'Koşul: Hayır', rate: 'Gelen mesaj', consumers: 'Tüketici', less: 'Tüketici azalt', more: 'Tüketici ekle', bad: 'Bozuk mesaj yolla', clear: 'Kâğıdı temizle', sample: 'Örneği çiz', next: 'Hedefi değiştir', shuffle: 'Yeni komponentler', aria: 'Etkileşimli simülasyon' },
+    en: { run: 'Run', yes: 'Condition: Yes', no: 'Condition: No', rate: 'Incoming messages', consumers: 'Consumers', less: 'Remove a consumer', more: 'Add a consumer', bad: 'Send a bad message', clear: 'Clear the paper', sample: 'Draw the sample', next: 'Change target', shuffle: 'New components', aria: 'Interactive simulation' },
 }
-const make = { workflow: () => new Workflow(), kafka: () => new Queue(), draw: () => new Drawer(), track: () => new Tracker() }
+const make = { workflow: () => new Workflow(), kafka: () => new Queue(), ocr: () => new Reader(), draw: () => new Drawer(), track: () => new Tracker() }
 
 /** Görünürken çalışan tuval. still: ana sayfadaki izlenen, dokunulmayan hâli. */
 export default function Simulation({ id, title, still = false, theme = 'atolye' }: { id: SimId; title: string; still?: boolean; theme?: Theme }) {
@@ -124,6 +126,7 @@ export default function Simulation({ id, title, still = false, theme = 'atolye' 
                         <button type="button" onClick={act(() => sim.clear())}>{t.clear}</button>
                         <button type="button" onClick={act(() => sim.sample())}>{t.sample}</button>
                     </>}
+                    {sim instanceof Reader && <button type="button" onClick={act(() => sim.shuffle())}>{t.shuffle}</button>}
                     {sim instanceof Tracker && <button type="button" onClick={act(() => sim.nextTarget())}>{t.next}</button>}
                 </div>
             )}

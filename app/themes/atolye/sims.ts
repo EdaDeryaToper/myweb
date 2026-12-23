@@ -308,18 +308,26 @@ export class Drawer implements Sim {
             type(c, 18); c.fillStyle = '#5a5662'; c.textAlign = 'center'; c.textBaseline = 'middle'
             c.fillText(this.labels.empty ?? '', p.x + p.w / 2, p.y + p.h / 2)
         }
-        // Kol: kalem konumundan iki eksen için ters kinematik
-        const bx = this.w / 2, by = this.h - 40
-        const L = Math.hypot(Math.max(bx - p.x, 1), by - p.y) * 0.54
-        const dx = this.pen[0] - bx, dy = this.pen[1] - by, d = clamp(Math.hypot(dx, dy), 20, 2 * L - 1)
-        const a = Math.atan2(dy, dx) + Math.acos(d / (2 * L)), ex = bx + L * Math.cos(a), ey = by + L * Math.sin(a)
-        const arm = (off: number, color: string, wide: number) => {
+        // İki kol aynı gövdeden çıkar, dirsekleri dışa bakar ve kalemde birleşir.
+        // Her kolun açısı kalem konumundan ayrı ayrı ters kinematikle bulunur.
+        const by = this.h - 40, gap = Math.min(38, this.w * 0.07)
+        const L = Math.hypot(this.w / 2 - p.x + gap, by - p.y) * 0.505
+        const arms = [-1, 1].map(side => {
+            const bx = this.w / 2 + side * gap
+            const dx = this.pen[0] - bx, dy = this.pen[1] - by, d = clamp(Math.hypot(dx, dy), 20, 2 * L - 1)
+            const a = Math.atan2(dy, dx) + side * Math.acos(d / (2 * L))
+            return { bx, ex: bx + L * Math.cos(a), ey: by + L * Math.sin(a) }
+        })
+        const arm = ({ bx, ex, ey }: { bx: number; ex: number; ey: number }, off: number, color: string, wide: number) => {
             c.strokeStyle = color; c.lineWidth = wide; c.lineCap = c.lineJoin = 'round'
             c.beginPath(); c.moveTo(bx + off, by + off); c.lineTo(ex + off, ey + off); c.lineTo(this.pen[0] + off, this.pen[1] + off); c.stroke()
         }
-        c.fillStyle = '#33273f'; box(c, bx - 62, by - 20, 124, 60, 9); c.fill()
-        arm(5, 'rgba(31,26,38,.2)', 24); arm(0, '#a6a0ae', 24); arm(0, '#faf9fb', 21)
-        for (const [x, y] of [[bx, by], [ex, ey]]) { c.fillStyle = '#d8d3dd'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.fillStyle = '#6e6678'; c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill() }
+        const joint = (x: number, y: number) => { c.fillStyle = '#d8d3dd'; c.beginPath(); c.arc(x, y, 6.5, 0, 7); c.fill(); c.fillStyle = '#6e6678'; c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill() }
+        c.fillStyle = '#33273f'; box(c, this.w / 2 - gap - 30, by - 20, gap * 2 + 60, 60, 9); c.fill()
+        for (const a of arms) arm(a, 5, 'rgba(31,26,38,.16)', 20)
+        for (const a of arms) { arm(a, 0, '#a6a0ae', 20); arm(a, 0, '#faf9fb', 17); joint(a.bx, by); joint(a.ex, a.ey) }
+        // Kalem yuvası: iki kolun kesiştiği eklem
+        c.fillStyle = '#33273f'; c.beginPath(); c.arc(this.pen[0], this.pen[1], 13, 0, 7); c.fill()
         ball(c, this.pen[0], this.pen[1], 7)
     }
     down(x: number, y: number) {
@@ -426,4 +434,131 @@ export class Tracker implements Sim {
         this.held.x = clamp(x, 34, this.w - 34); this.held.y = clamp(y, 34, this.h - 40)
     }
     up() { this.held = null }
+}
+
+/* ── Etiket okuyan kamera ── */
+interface Part { x: number; y: number; a: number; kind: number; text: string; read: boolean }
+const CODES = ['LM358', 'NE555', 'L7805', 'BC547', '74HC595', '1N4007', 'CD4017', 'TL072', 'IRF540', 'ULN2003']
+export class Reader implements Sim {
+    labels: Labels = {}
+    private w = 0; private h = 0
+    private parts: Part[] = []
+    private list: string[] = []
+    private cam = { x: 0, y: 0 }
+    private goal = -1
+    private t = 0; private rest = 0; private round = 0
+    private held = false
+
+    private get narrow() { return this.w < 540 }
+    private get card() { return this.narrow ? { x: 14, y: 14, w: this.w - 28, h: 128 } : { x: this.w - 256, y: 24, w: 232, h: this.h - 48 } }
+    private get tray() { return this.narrow ? { x: 10, y: 152, w: this.w - 20, h: this.h - 166 } : { x: 20, y: 20, w: this.w - 296, h: this.h - 40 } }
+    private get frame() { return this.narrow ? { w: 118, h: 68 } : { w: 138, h: 82 } }
+
+    size(w: number, h: number) { this.w = w; this.h = h; this.shuffle() }
+    shuffle() {
+        const { x, y, w, h } = this.tray, cols = this.narrow ? 2 : w > 440 ? 3 : 2, n = cols * 2, off = this.round++ * n
+        this.parts = Array.from({ length: n }, (_, i) => ({
+            x: x + w * ((i % cols) + 0.5) / cols, y: y + h * (Math.floor(i / cols) + 0.5) / 2 + (i % 2 ? 8 : -8),
+            a: [-0.3, 0.22, -0.14, 0.34, -0.24, 0.16][(i + this.round) % 6], kind: (i + this.round) % 3,
+            text: CODES[(off + i) % CODES.length], read: false,
+        }))
+        if (this.round === 1) this.cam = { x: x + w / 2, y: y + h / 2 }
+        this.list = []; this.goal = 0; this.t = 0; this.rest = 0
+    }
+    private near(x: number, y: number) { return this.parts.findIndex(p => Math.abs(p.x - x) < this.frame.w / 2 && Math.abs(p.y - y) < this.frame.h / 2 + 4) }
+    /** Okunan harf sayısı: önce etiket düzeltilir (0-0,7 sn), sonra siyah beyaza çevrilir (1,3 sn'ye kadar). */
+    private get typed() { return this.goal < 0 ? 0 : clamp(Math.floor((this.t - 1.3) / 0.13), 0, this.parts[this.goal].text.length) }
+
+    step(dt: number) {
+        const p = this.parts[this.goal]
+        if (!p) {
+            this.rest += dt
+            if (this.rest > 1 && !this.held) {
+                const next = this.parts.findIndex(q => !q.read)
+                if (next >= 0) { this.goal = next; this.t = 0 } else if (this.rest > 4) this.shuffle()
+            }
+            return
+        }
+        if (!this.held) {
+            const k = 1 - Math.exp(-dt * 6)
+            this.cam.x += (p.x - this.cam.x) * k; this.cam.y += (p.y - this.cam.y) * k
+        }
+        if (Math.hypot(p.x - this.cam.x, p.y - this.cam.y) > (this.held ? 60 : 5) && !this.t) return
+        this.t += dt
+        if (this.typed === p.text.length && !p.read) { p.read = true; this.list = [p.text, ...this.list.filter(q => q !== p.text)] }
+        if (this.t > 1.3 + p.text.length * 0.13 + 0.9 && !this.held) { this.goal = -1; this.rest = 0.9 }
+    }
+    private mono(c: CanvasRenderingContext2D, size: number) { c.font = `700 ${size}px ui-monospace, SFMono-Regular, Menlo, monospace`; c.textBaseline = 'middle' }
+    private part(c: CanvasRenderingContext2D, p: Part) {
+        const k = this.narrow ? 0.84 : 1, W = 108, H = 54
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(k, k)
+        const body = (o: number) => {
+            box(c, -W / 2 + o, -H / 2 + o, W, H, p.kind === 1 ? 14 : 5); c.fill()
+        }
+        if (p.kind !== 1) { c.fillStyle = '#7f8987'; for (let i = 0; i < 6; i++) for (const y of [-H / 2 - 8, H / 2 - 2]) c.fillRect(-W / 2 + 10 + i * 16.4, y, 6, 10) }
+        else { c.fillStyle = '#7f8987'; for (const y of [-12, 6]) for (const x of [-W / 2 - 11, W / 2 - 2]) c.fillRect(x, y, 13, 6) }
+        c.fillStyle = 'rgba(31,26,38,.18)'; body(5)
+        c.fillStyle = ['#2b2433', '#0d6562', '#3d4a63'][p.kind]; body(0)
+        c.fillStyle = '#fbfaf4'; box(c, -43, -15, 86, 30, 3); c.fill()
+        this.mono(c, 16); c.fillStyle = INK; c.textAlign = 'center'; c.fillText(p.text, 0, 1)
+        c.restore()
+        if (p.read) {
+            const x = p.x + 52 * k, y = p.y - 34 * k
+            c.fillStyle = '#7fd6cf'; c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill()
+            c.strokeStyle = INK; c.lineWidth = 2; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 4.5, y); c.lineTo(x - 1, y + 3.5); c.lineTo(x + 5, y - 3.5); c.stroke()
+        }
+    }
+    draw(c: CanvasRenderingContext2D) {
+        for (const p of this.parts) this.part(c, p)
+        const p = this.parts[this.goal], f = this.frame, { x, y } = this.cam
+        // Kamera çerçevesi ve tarama çizgisi
+        c.fillStyle = 'rgba(224,81,154,.1)'; c.fillRect(x - f.w / 2, y - f.h / 2, f.w, f.h)
+        c.strokeStyle = PINK; c.lineWidth = 3; c.lineCap = 'butt'; c.lineJoin = 'miter'
+        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(x + sx * f.w / 2, y + sy * (f.h / 2 - 18)); c.lineTo(x + sx * f.w / 2, y + sy * f.h / 2); c.lineTo(x + sx * (f.w / 2 - 18), y + sy * f.h / 2); c.stroke() }
+        if (p && this.t > 0 && this.t < 1.3) { c.lineWidth = 2; const ly = y - f.h / 2 + f.h * (this.t / 1.3); c.beginPath(); c.moveTo(x - f.w / 2, ly); c.lineTo(x + f.w / 2, ly); c.stroke() }
+
+        // Sonuç kartı: kırpılan etiket, düzeltme, siyah beyaz, harf kutuları
+        const k = this.card, vw = this.narrow ? k.w * 0.54 : k.w - 28, vh = this.narrow ? k.h - 24 : 104, vx = k.x + (this.narrow ? 12 : 14), vy = k.y + (this.narrow ? 12 : 14)
+        c.fillStyle = 'rgba(31,26,38,.14)'; box(c, k.x + 4, k.y + 5, k.w, k.h, 9); c.fill()
+        c.fillStyle = WHITE; box(c, k.x, k.y, k.w, k.h, 9); c.fill()
+        c.save(); box(c, vx, vy, vw, vh, 5); c.clip()
+        c.fillStyle = '#c9cfca'; c.fillRect(vx, vy, vw, vh)
+        if (p && this.t > 0) {
+            const turn = 1 - clamp(this.t / 0.7, 0, 1), size = Math.min(34, (vw - 26) / 7 / 0.602), mx = vx + vw / 2, my = vy + vh / 2
+            const label = (bg: string, ink: string) => {
+                c.save(); c.translate(mx, my); c.rotate(p.a * turn * turn)
+                c.fillStyle = bg; c.fillRect(-vw / 2 + 5, -size * 0.95, vw - 10, size * 1.9)
+                this.mono(c, size); c.textAlign = 'center'; c.fillStyle = ink; c.fillText(p.text, 0, 1); c.restore()
+            }
+            c.fillStyle = ['#2b2433', '#0d6562', '#3d4a63'][p.kind]; c.fillRect(vx, vy, vw, vh)
+            label('#e9e3cd', '#5d5566')
+            const wipe = clamp((this.t - 0.7) / 0.6, 0, 1)
+            if (wipe) { c.save(); c.beginPath(); c.rect(vx, vy, vw * wipe, vh); c.clip(); c.fillStyle = '#000'; c.fillRect(vx, vy, vw, vh); label('#fff', '#000'); c.restore() }
+            this.mono(c, size)
+            const cw = c.measureText('0').width, x0 = mx - cw * p.text.length / 2
+            c.strokeStyle = PINK; c.lineWidth = 2
+            for (let i = 0; i < this.typed; i++) c.strokeRect(x0 + i * cw + 1.5, my - size * 0.62, cw - 3, size * 1.2)
+        }
+        c.restore()
+        const tx = this.narrow ? vx + vw + 14 : vx, ty = this.narrow ? k.y + 28 : vy + vh + 34
+        const text = p ? p.text.slice(0, this.typed) : '', big = this.narrow ? 19 : 26
+        this.mono(c, big); c.textAlign = 'left'; c.fillStyle = PINK; c.fillText(text, tx, ty)
+        c.fillRect(tx + c.measureText(text).width + 3, ty - big * 0.42, 3, big * 0.84)
+        const rows = this.narrow ? 2 : Math.min(6, Math.floor((k.y + k.h - ty - 62) / 25))
+        type(c, 14, 500); c.fillStyle = '#4c4a55'; c.fillText(`${this.labels.list ?? ''} ${this.list.length}`, tx, ty + (this.narrow ? 28 : 40))
+        this.mono(c, 14); c.fillStyle = INK
+        this.list.slice(0, rows).forEach((q, i) => c.fillText(q, tx, ty + (this.narrow ? 50 : 66) + i * (this.narrow ? 20 : 25)))
+    }
+    down(x: number, y: number) {
+        const i = this.near(x, y), f = this.frame
+        if (i < 0 && (Math.abs(x - this.cam.x) > f.w / 2 || Math.abs(y - this.cam.y) > f.h / 2)) return false
+        this.held = true; this.move(x, y)
+        return true
+    }
+    move(x: number, y: number) {
+        const r = this.tray, i = this.near(x, y)
+        this.cam = { x: clamp(x, r.x + 30, r.x + r.w - 30), y: clamp(y, r.y + 20, r.y + r.h - 10) }
+        if (i >= 0) { if (i !== this.goal) { this.goal = i; this.t = 0 } } else { this.goal = -1; this.rest = 0 }
+    }
+    up() { this.held = false; this.rest = 0 }
 }

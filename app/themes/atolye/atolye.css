@@ -152,6 +152,7 @@
 .at-sim-workflow { background: #16393a; }
 .at-sim-kafka { background: #f4cd5a; }
 .at-sim-arm { background: #f0bfd3; }
+.at-sim-ocr { background: #cbd9b4; }
 .at-sim-draw { background: #cdbfe0; }
 .at-sim-track { background: #a9d6d3; }
 .at-sim-arm .at-arm { height: 500px; padding-top: 20px; }
@@ -171,6 +172,7 @@
 .at-home-projects header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; margin-bottom: 32px; }
 .at-home-projects ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
 .at-home-projects canvas { height: 330px; }
+.at-home-projects li:first-child { grid-column: 1 / -1; }
 .at-home-projects a > span { display: block; padding-top: 14px; font-size: 16px; color: var(--at-soft); }
 .at-home-projects b { display: block; font: 600 26px/1.2 var(--font-funnel-display), sans-serif; letter-spacing: -0.02em; color: var(--at-ink); }
 .at-home-projects li a:hover b { color: var(--at-link); }
@@ -421,6 +423,7 @@
   .at-stack b { font-size: 19px; }
   .at-stack div span { display: block; font-size: 14px; line-height: 1.35; }
   .at-home-projects ul { grid-template-columns: minmax(0, 1fr); }
+  .at-sim-draw canvas { height: 350px; }
   .at-home-projects canvas { height: 320px; }
   .at-home-roles li { grid-template-columns: minmax(0, 1fr); }
   .at-sim-arm .at-arm { height: 330px; }

@@ -94,7 +94,7 @@ export const LAYERS: { name: Text; tech: string; color: string; side: string }[]
     { name: { tr: 'Altyapı', en: 'Infrastructure' }, tech: 'Docker, Kubernetes, Jenkins', color: '#235a59', side: '#143b3b' },
 ]
 
-export type ProjectId = 'workflow' | 'kafka' | 'arm' | 'draw' | 'track'
+export type ProjectId = 'workflow' | 'kafka' | 'arm' | 'ocr' | 'draw' | 'track'
 export const PROJECTS: { id: ProjectId; title: Text; when: Text; where?: Text; text: Text; how: Text; tech: string }[] = [
     {
         id: 'workflow', when: { tr: 'Devam ediyor', en: 'Ongoing' },
@@ -118,10 +118,17 @@ export const PROJECTS: { id: ProjectId; title: Text; when: Text; where?: Text; t
         tech: 'ROS, Unity3D, C#, Python, Arduino',
     },
     {
+        id: 'ocr', when: both('2020 – 2022'),
+        title: { tr: 'Etiket okuyan sistem', en: 'Label reading system' },
+        text: { tr: 'Komponentlerin üzerindeki etiketleri okuyan sistem. Görüntü işleme etiketi bulup okunur hâle getirir, OCR üzerindeki yazıyı metne çevirir.', en: 'A system that reads the labels on components. Image processing finds the label and makes it readable, then OCR turns the writing on it into text.' },
+        how: { tr: 'Kamerayı bir komponentin üstüne sürükle, etiketini okusun.', en: 'Drag the camera onto a component and it will read the label.' },
+        tech: 'C#, Python, OCR',
+    },
+    {
         id: 'draw', when: both('2020 – 2022'),
         title: { tr: 'Resim çizen robot', en: 'Drawing robot' },
         text: { tr: 'Mekanik tasarımından geometrik ve ters kinematik hesaplarına, elektroniğinden yazılımına kadar yürüttüğüm Ar-Ge projesi.', en: 'An R&D project I ran from mechanical design to geometric and inverse kinematics, electronics and software.' },
-        how: { tr: 'Kâğıda bir şey çiz, robot üstünden geçsin.', en: 'Draw something on the paper and the robot will trace it.' },
+        how: { tr: 'Kâğıda bir şey çiz, iki kolun birleştiği kalem üstünden geçsin.', en: 'Draw something on the paper and the pen, held where the two arms meet, will trace it.' },
         tech: 'C#, Python, SolidWorks',
     },
     {
