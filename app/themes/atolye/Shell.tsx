@@ -9,19 +9,12 @@ import { ThemeSwitcher } from '../theme'
 import Arm from './Arm'
 import { copy, LINKS, NAV, ROUTES, TARGETS, type Route } from './copy'
 
-/** "ed" monogramı: d'nin sapı dirsekten bükülüp pembe küreye uzanan robot koldur. Dosyası: public/logo.svg */
+/** "edt" logosu: üst üste basılmış üç harf. Dosyası: public/logo.svg, sekme ikonu: app/icon1.svg */
 const Mark = () => (
-    <svg className="at-mark" viewBox="8 8 160 97" aria-hidden="true">
-        <g fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 76H58A22 22 0 1 0 50.5 92.5" />
-            <circle cx="104" cy="76" r="22" />
-            <path d="M126 98V34" />
-        </g>
-        <g className="at-mark-arm">
-            <path d="M126 34L154 21" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" />
-            <circle cx="156" cy="20" r="11" fill="var(--at-pink)" />
-        </g>
-        <circle cx="126" cy="34" r="2.6" fill="var(--at-ground)" />
+    <svg className="at-mark" viewBox="11 8 170 97" aria-hidden="true">
+        <path className="at-mark-e" d="M20 70H72A26 26 0 1 0 64.4 88.4" fill="none" stroke="#b3246c" strokeWidth="18" strokeLinejoin="round" />
+        <path className="at-mark-d" d="M96 35A35 35 0 1 0 96 105A35 35 0 0 0 113 100.3V105H131V8H113V39.7A35 35 0 0 0 96 35ZM96 53A17 17 0 1 1 96 87A17 17 0 0 1 96 53Z" fill="#74bbb5" />
+        <path className="at-mark-t" d="M153 22V80Q153 96 169 96H181M135 48H181" fill="none" stroke="#f4cd5a" strokeWidth="18" strokeLinejoin="round" />
     </svg>
 )
 

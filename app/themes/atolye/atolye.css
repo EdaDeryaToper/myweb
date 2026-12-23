@@ -61,9 +61,11 @@
 .at-header { position: sticky; top: 0; z-index: 40; background: var(--at-ground); }
 .at-header > .at-wrap { display: flex; align-items: center; gap: 24px; height: 76px; }
 .at-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 18px/1 var(--font-funnel-display), sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
-.at-mark { flex: none; width: 70px; height: 42px; overflow: visible; transform-origin: 0 0; transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
-.at-mark-arm { transform-origin: 126px 34px; transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
-.at-brand:hover .at-mark-arm { transform: rotate(-32deg); }
+.at-mark { flex: none; width: 74px; height: 42px; overflow: visible; isolation: isolate; transform-origin: 0 0; transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
+.at-mark path { transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
+.at-mark-d, .at-mark-t { mix-blend-mode: multiply; }
+.at-brand:hover .at-mark-e { transform: translateX(7px); }
+.at-brand:hover .at-mark-t { transform: translateX(-13px); }
 .at-nav { margin-left: auto; }
 .at-tools { display: flex; align-items: center; gap: 8px; }
 
@@ -391,7 +393,7 @@
   .at-header > .at-wrap { height: 64px; gap: 8px; }
   .at-tools { gap: 2px; }
   .at-brand { font-size: 16px; }
-  .at-mark { width: 60px; height: 36px; }
+  .at-mark { width: 60px; height: 34px; }
   .at-bench > .at-wrap { min-height: 0; flex-direction: column; align-items: stretch; }
   .at-title { padding-block: 20px 0; }
   .at-title:last-child { padding-bottom: 28px; }
@@ -425,5 +427,5 @@
   .at-stack { --w: 112px; --pitch: 82px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .at-mark, .at-mark-arm { transition: none; }
+  .at-mark, .at-mark path { transition: none; }
 }

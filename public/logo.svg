@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 160 97" role="img" aria-label="Eda Derya Toper">
-  <g fill="none" stroke="#1f1a26" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 76H58A22 22 0 1 0 50.5 92.5"/>
-    <circle cx="104" cy="76" r="22"/>
-    <path d="M126 98V34L154 21"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="11 8 170 97" role="img" aria-label="Eda Derya Toper">
+  <g style="isolation:isolate">
+    <path d="M20 70H72A26 26 0 1 0 64.4 88.4" fill="none" stroke="#b3246c" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M96 35A35 35 0 1 0 96 105A35 35 0 0 0 113 100.3V105H131V8H113V39.7A35 35 0 0 0 96 35ZM96 53A17 17 0 1 1 96 87A17 17 0 0 1 96 53Z" fill="#74bbb5" style="mix-blend-mode:multiply"/>
+    <path d="M153 22V80Q153 96 169 96H181M135 48H181" fill="none" stroke="#f4cd5a" stroke-width="18" stroke-linejoin="round"/>
   </g>
-  <circle cx="156" cy="20" r="11" fill="#b3246c"/>
-  <circle cx="126" cy="35" r="2.6" fill="#fff"/>
 </svg>

@@ -23,11 +23,7 @@ export const metadata: Metadata = {
     title: 'EDA DERYA TOPER',
     description: 'Full Stack Developer - Web Architectures & Modern Solutions',
     authors: [{ name: 'Eda Derya Toper' }],
-    icons: {
-        icon: '/icon.png', // Burası sekmedeki görseli belirler
-        shortcut: '/icon.png',
-        apple: '/icon.png', // iPhone ana ekrana ekleme simgesi
-    },
+    // Sekme ikonları app/icon1.svg, icon2.png ve apple-icon.png dosyalarından otomatik gelir
     openGraph: {
         images: ['/icon.png'],
     },
