@@ -7,16 +7,8 @@ import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { ThemeSwitcher } from '../theme'
 import Arm from './Arm'
+import Terminal from './Terminal'
 import { copy, LINKS, NAV, ROUTES, TARGETS, type Route } from './copy'
-
-/** "edt" logosu: üst üste basılmış üç harf. Dosyası: public/logo.svg, sekme ikonu: app/icon1.svg */
-const Mark = () => (
-    <svg className="at-mark" viewBox="11 8 170 97" aria-hidden="true">
-        <path className="at-mark-e" d="M20 70H72A26 26 0 1 0 64.4 88.4" fill="none" stroke="#b3246c" strokeWidth="18" strokeLinejoin="round" />
-        <path className="at-mark-d" d="M96 35A35 35 0 1 0 96 105A35 35 0 0 0 113 100.3V105H131V8H113V39.7A35 35 0 0 0 96 35ZM96 53A17 17 0 1 1 96 87A17 17 0 0 1 96 53Z" fill="#74bbb5" />
-        <path className="at-mark-t" d="M153 22V80Q153 96 169 96H181M135 48H181" fill="none" stroke="#f4cd5a" strokeWidth="18" strokeLinejoin="round" />
-    </svg>
-)
 
 const onScroll = (cb: () => void) => {
     window.addEventListener('scroll', cb, { passive: true })
@@ -68,6 +60,7 @@ function Bench({ route }: { route: Route }) {
         <div className={home ? 'at-bench at-bench-home' : 'at-bench'}>
             <div className="at-wrap">
                 <div className="at-title">
+                    {home && <Terminal />}
                     {home ? <h1>Eda Derya Toper</h1> : <h1>{c.title[route] ?? c.nav[route]}</h1>}
                     {home && <p className="at-role" lang="en">{c.role}</p>}
                     {lead && <p className="at-lead">{lead}</p>}
@@ -103,10 +96,10 @@ export function AtolyeTop() {
             <a className="at-skip" href="#icerik">{c.skip}</a>
             <header className="at-header">
                 <div className="at-wrap">
-                    <Link href="/" className={pathname === '/' && atTop ? 'at-brand at-brand-big' : 'at-brand'} aria-label="Eda Derya Toper" onClick={() => setOpen(false)}>
-                        <Mark />
-                        {pathname !== '/' && <span>Eda Derya Toper</span>}
-                    </Link>
+                    {/* Ana sayfanın başında ad zaten büyük yazılı; köşede terminal durur */}
+                    {pathname === '/' && atTop
+                        ? <Terminal />
+                        : <Link href="/" className="at-brand" onClick={() => setOpen(false)}>Eda Derya Toper</Link>}
                     <nav className="at-nav" aria-label={c.menu}><Nav pathname={pathname} /></nav>
                     <div className="at-tools">
                         <ThemeSwitcher />
