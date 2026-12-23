@@ -4,7 +4,8 @@ import React, { useState } from 'react'
 import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { PUBLICATION } from '../../publications/data'
-import { copy } from './copy'
+import Arm from './Arm'
+import { copy, TARGETS } from './copy'
 import { PAPER_FACTS } from './cv'
 
 export default function AtolyePublications() {
@@ -23,13 +24,19 @@ export default function AtolyePublications() {
     return (
         <article className="at-wrap at-section at-paper">
             <header>
-                <h2 lang="en">{PUBLICATION.title}</h2>
-                <div className="at-actions">
-                    <button type="button" className="at-button at-button-main" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-                        {open ? t.closePdf : t.viewPdf}
-                    </button>
-                    <a className="at-button" href={PUBLICATION.pdfUrl} target="_blank" rel="noopener noreferrer">{t.openNewTab}</a>
+                <div>
+                    <h2 lang="en">{PUBLICATION.title}</h2>
+                    <div className="at-actions">
+                        <button type="button" className="at-button at-button-main" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+                            {open ? t.closePdf : t.viewPdf}
+                        </button>
+                        <a className="at-button" href={PUBLICATION.pdfUrl} target="_blank" rel="noopener noreferrer">{t.openNewTab}</a>
+                    </div>
                 </div>
+                <figure>
+                    <div className="at-sim at-sim-arm"><Arm target={TARGETS['/publications']} detailed controller copy={{ ...c.arm, ...c.vr }} /></div>
+                    <figcaption>{c.vr.note}</figcaption>
+                </figure>
             </header>
 
             {open && <iframe className="at-pdf" src={PUBLICATION.pdfUrl} title={PUBLICATION.title} />}

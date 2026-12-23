@@ -26,6 +26,9 @@ const UPPER = `M0 -25C24 -25 34 -17 58 -17L${A2 - 34} -22A22 22 0 0 1 ${A2} 22L6
 const FORE = `M0 -21L${A3} -11.5A11.5 11.5 0 0 1 ${A3} 11.5L0 21A21 21 0 0 1 0 -21Z`
 const SLOT = `M${A3 - 46} -6.5L${A3 - 16} -5V5L${A3 - 46} 6.5Z`
 
+// Kontrolcünün gövdesi: başparmak yüzü ve sapı
+const PAD = 'M62 -10C62 -28 78 -32 96 -29C114 -27 124 -18 138 -15L196 -9C210 -7 214 2 212 12C210 23 202 27 190 25L132 17C120 17 116 26 98 27C76 28 62 12 62 -10Z'
+
 const rot = (x: number, z: number, a: number) => `translate(${x.toFixed(2)} ${(-z).toFixed(2)}) rotate(${(-deg(a)).toFixed(2)})`
 const angle = (r: number) => `${Math.round(deg(r))}°`.replace('-', '−')
 const joint1 = (p: Pose) => rot(0, A1, p[0])
@@ -37,13 +40,22 @@ const cable = (p: Pose) => {
     return `M${x.toFixed(1)} ${(-z).toFixed(1)}C${(x - 74).toFixed(1)} ${(-z + 20).toFixed(1)} -118 -120 -52 -34`
 }
 
+// VR kontrolcüsü küreyi alttan tutar. Küre alçalınca yere sığacak kadar yatar,
+// sağ kenara yaklaşınca sola döner; böylece hep görünür.
+const grip = ([x, z]: Point) => {
+    const lean = deg(Math.asin(Math.min(0.96, Math.max(0.1, (z - 14) / 182))))
+    const t = Math.min(1, Math.max(0, (x - 120 - Math.max(0, z - 100) * 0.6) / 60))
+    return `rotate(${(lean + (180 - 2 * lean) * t * t * (3 - 2 * t)).toFixed(1)}) scale(0.85)`
+}
+
 const INITIAL = { j1: joint1(REST), j2: joint2(REST), cable: cable(REST) }
 
-export default function Arm({ target, detailed, copy, theme = 'atolye' }: { target: Point; detailed: boolean; copy: Copy; theme?: Theme }) {
+export default function Arm({ target, detailed, copy, theme = 'atolye', controller = false }: { target: Point; detailed: boolean; controller?: boolean; copy: Copy; theme?: Theme }) {
     const active = useTheme() === theme
     const svg = useRef<SVGSVGElement>(null)
     const [phase, setPhase] = useState<Phase>('search')
     const [touched, setTouched] = useState(false)
+    const hold = useRef<Point>([0, 0])
     const sim = useRef({
         goal: START, ball: START, cloud: cloudSpot(START), k: 1,
         ghost: REST, real: REST, locked: false,
@@ -62,6 +74,7 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
         set('g2', 'transform', joint2(s.ghost))
         set('cable', 'd', cable(s.real))
         set('ball', 'transform', `translate(${s.ball[0].toFixed(2)} ${(-s.ball[1]).toFixed(2)})`)
+        set('grip', 'transform', grip(s.ball))
 
         const [cx, cz] = s.cloud, [px, pz] = s.ball
         set('cloud', 'transform', `translate(${cx.toFixed(1)} ${(-cz).toFixed(1)})`)
@@ -150,13 +163,24 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
         return () => { cancelAnimationFrame(s.frame); s.frame = 0 }
     }, [])
 
+    // SVG grubunda touch-action yetmiyor: küre parmakla sürüklenirken sayfa kaymasın
+    useEffect(() => {
+        const ball = svg.current?.querySelector('[data-k="ball"]')
+        const stay = (e: Event) => e.preventDefault()
+        ball?.addEventListener('touchstart', stay, { passive: false })
+        ball?.addEventListener('touchmove', stay, { passive: false })
+        return () => { ball?.removeEventListener('touchstart', stay); ball?.removeEventListener('touchmove', stay) }
+    }, [])
+
     const locate = (e: React.PointerEvent | React.MouseEvent): Point | null => {
         const m = svg.current?.getScreenCTM()
         if (!m) return null
         const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
         return [p.x, -p.y]
     }
-    const place = (e: React.PointerEvent | React.MouseEvent) => { const p = locate(e); if (p) { setTouched(true); aim(p) } }
+    const place = (e: React.PointerEvent | React.MouseEvent) => { const p = locate(e); if (p) { setTouched(true); aim([p[0] + hold.current[0], p[1] + hold.current[1]]) } }
+    // Kontrolcülü hâlde fare imlecinin yerini kontrolcü alır: tıklamadan, fareyle birlikte gezer
+    const follow = (e: React.PointerEvent) => { if (controller && e.pointerType === 'mouse') { hold.current = [0, 0]; place(e) } }
 
     const onKeyDown = (e: React.KeyboardEvent) => {
         const d = ({ ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, 16], ArrowDown: [0, -16] } as Record<string, Point>)[e.key]
@@ -170,7 +194,7 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
     const words = touched ? copy[phase] : copy.hint
 
     return (
-        <div className={`at-arm${detailed ? ' at-arm-detailed' : ''}`}>
+        <div className={`at-arm${detailed ? ' at-arm-detailed' : ''}${controller ? ' at-arm-vr' : ''}`}>
             <svg ref={svg} viewBox="-300 -470 640 470" preserveAspectRatio="xMidYMax meet">
                 <defs>
                     <linearGradient id="at-cyl" x1="0" x2="1">
@@ -186,7 +210,7 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
                 </defs>
 
                 {/* Kolun uzanabildiği alan; tıklanınca küre oraya gider */}
-                <path className="at-space" d={WORKSPACE} onClick={place} />
+                <path className="at-space" d={WORKSPACE} onPointerMove={follow} onClick={e => { hold.current = [0, 0]; place(e) }} />
 
                 {/* Gerçek kol */}
                 <g aria-hidden="true" pointerEvents="none">
@@ -263,9 +287,26 @@ export default function Arm({ target, detailed, copy, theme = 'atolye' }: { targ
                     tabIndex={0}
                     aria-label={copy.target}
                     onKeyDown={onKeyDown}
-                    onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
-                    onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) place(e) }}
+                    onPointerDown={e => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                        // Parmakla kontrolcünün sapından tutulunca küre parmağa zıplamasın
+                        const p = locate(e), { goal } = sim.current
+                        hold.current = controller && p && e.pointerType !== 'mouse' ? [goal[0] - p[0], goal[1] - p[1]] : [0, 0]
+                    }}
+                    onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) place(e); else follow(e) }}
                 >
+                    {controller && (
+                        <g data-k="grip" transform={grip(START)}>
+                            <path d="M20 0H50" stroke="#b3246c" strokeWidth="3" strokeDasharray="5 5" />
+                            <g transform="translate(4 6)" opacity="0.2"><path d={PAD} fill="#1f1a26" /><ellipse cx="84" cy="-4" rx="33" ry="41" fill="none" stroke="#1f1a26" strokeWidth="9" /></g>
+                            <path d="M78 24C70 34 74 46 86 46L98 40L96 24Z" fill="#6e6678" />
+                            <path d={PAD} fill="#33273f" />
+                            <ellipse cx="84" cy="-4" rx="33" ry="41" fill="none" stroke="#33273f" strokeWidth="9" />
+                            <ellipse cx="84" cy="-4" rx="33" ry="41" fill="none" stroke="#6d5b7c" strokeWidth="2" />
+                            <circle cx="88" cy="-9" r="10" fill="#fcfdfc" /><circle cx="88" cy="-9" r="5.5" fill="#cad1d0" />
+                            <circle cx="106" cy="8" r="5" fill="#e0519a" /><circle cx="90" cy="13" r="5" fill="#74bbb5" />
+                        </g>
+                    )}
                     <circle r="36" fill="transparent" />
                     <circle className="at-ring" r="23" fill="none" />
                     <circle r="14" fill="url(#at-ball)" />

@@ -36,7 +36,13 @@ export const copy = {
         projectsLead: 'Hepsi çalışıyor: sürükle, çiz, değiştir.',
         allProjects: 'Hepsini dene',
         simNote: 'Simülasyonlar temsilîdir; gerçek sistemlerin verisini içermez.',
-        paperNote: 'Yüksek lisans tezimden çıkan, uluslararası hakemli bir dergide yayımlanan makalem. Sayfanın başında oynattığın robot kol bu çalışmanın küçük bir modeli: önce sanal kol hedefi bulur, sonra gerçek kol onu izler. Makalede aynı işi sanal gerçeklik gözlüğüyle, gerçek bir robotta yapıyorum.',
+        paperNote: 'Yüksek lisans tezimden çıkan, uluslararası hakemli bir dergide yayımlanan makalem.',
+        paperArm: 'Sayfanın başında oynattığın robot kol bu çalışmanın küçük bir modeli: önce sanal kol hedefi bulur, sonra gerçek kol onu izler.',
+        vr: {
+            hint: ['Kontrolcüyü oynat,', 'kol peşinden gelsin'],
+            target: 'VR kontrolcüsünün tuttuğu hedef küre. Yerini ok tuşlarıyla değiştir.',
+            note: 'VR kontrolcüsü pembe küreyi taşır: önce sanal kol, sonra gerçek kol gider.',
+        },
         paperFacts: { journal: 'Dergi', issue: 'Sayı', index: 'İndeks' },
         openPaper: 'Makaleyi oku',
         paperDetails: 'Özet ve bağlantılar',
@@ -84,7 +90,13 @@ export const copy = {
         projectsLead: 'They all run: drag, draw, change things.',
         allProjects: 'Try them all',
         simNote: 'The simulations are illustrative and contain no data from the real systems.',
-        paperNote: 'My article from my master’s thesis, published in an international peer-reviewed journal. The robotic arm you played with at the top of this page is a small model of this work: the virtual arm finds the target first, then the real arm follows. In the article I do the same with a virtual reality headset and a real robot.',
+        paperNote: 'My article from my master’s thesis, published in an international peer-reviewed journal.',
+        paperArm: 'The robotic arm you played with at the top of this page is a small model of this work: the virtual arm finds the target first, then the real arm follows.',
+        vr: {
+            hint: ['Move the controller,', 'the arm will follow'],
+            target: 'Target sphere held by the VR controller. Move it with the arrow keys.',
+            note: 'The VR controller carries the pink sphere: the virtual arm goes first, then the real one.',
+        },
         paperFacts: { journal: 'Journal', issue: 'Issue', index: 'Indexed in' },
         openPaper: 'Read the article',
         paperDetails: 'Abstract and links',
@@ -112,7 +124,7 @@ export const TARGETS: Record<Route, Point> = {
     '/projects': [120, 372],
     '/skills': [262, 168],
     '/blog': [-20, 408],
-    '/publications': [286, 84],
+    '/publications': [176, 236],
     '/contact': [300, 235],
 }
 
