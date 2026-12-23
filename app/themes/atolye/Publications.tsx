@@ -24,6 +24,7 @@ export default function AtolyePublications() {
         <article className="at-wrap at-section at-paper">
             <header>
                 <h2 lang="en">{PUBLICATION.title}</h2>
+                <p className="at-paper-status">{c.paperIntro}: CEAI, 2026</p>
                 <div className="at-actions">
                     <button type="button" className="at-button at-button-main" aria-expanded={open} onClick={() => setOpen(o => !o)}>
                         {open ? t.closePdf : t.viewPdf}

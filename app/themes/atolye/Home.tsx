@@ -1,11 +1,12 @@
 "use client"
 
 import React from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '../../context/LanguageContext'
 import { PUBLICATION } from '../../publications/data'
 import { copy } from './copy'
-import { PROJECTS, ROLES } from './cv'
+import { PAPER_FACTS, PROJECTS, ROLES } from './cv'
 import Simulation, { type SimId } from './Simulation'
 import Stack from './Stack'
 
@@ -36,11 +37,22 @@ export default function AtolyeHome() {
 
             <section className="at-paper-band">
                 <div className="at-wrap">
-                    <h2>{c.paperIntro}</h2>
+                    <a className="at-paper-page" href={PUBLICATION.pdfUrl} target="_blank" rel="noopener noreferrer">
+                        <Image src="/papers/ceai-first-page.jpg" alt={c.paperPage} width={777} height={1100} sizes="(max-width: 900px) 60vw, 360px" />
+                    </a>
                     <div>
-                        <Link href="/publications" className="at-big" lang="en">{PUBLICATION.title}</Link>
+                        <h2>{c.paperIntro}</h2>
+                        <p className="at-paper-name" lang="en">{PUBLICATION.title}</p>
                         <p>{c.paperNote}</p>
-                        <Link href="/publications" className="at-button">{c.readPaper}</Link>
+                        <dl>
+                            <div><dt>{c.paperFacts.journal}</dt><dd lang="en">Control Engineering and Applied Informatics (CEAI)</dd></div>
+                            <div><dt>{c.paperFacts.issue}</dt><dd>{PAPER_FACTS.issue[language]}</dd></div>
+                            <div><dt>{c.paperFacts.index}</dt><dd>SCI-Expanded, Scopus</dd></div>
+                        </dl>
+                        <div className="at-actions">
+                            <a className="at-button at-button-main" href={PUBLICATION.pdfUrl} target="_blank" rel="noopener noreferrer">{c.openPaper}</a>
+                            <Link href="/publications" className="at-button">{c.paperDetails}</Link>
+                        </div>
                     </div>
                 </div>
             </section>
