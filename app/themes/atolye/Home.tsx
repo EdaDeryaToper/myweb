@@ -41,8 +41,7 @@ export default function AtolyeHome() {
                         <Image src="/papers/ceai-first-page.jpg" alt={c.paperPage} width={777} height={1100} sizes="(max-width: 900px) 60vw, 360px" />
                     </a>
                     <div>
-                        <h2>{c.paperIntro}</h2>
-                        <p className="at-paper-name" lang="en">{PUBLICATION.title}</p>
+                        <h2 lang="en">{PUBLICATION.title}</h2>
                         <p>{c.paperNote}</p>
                         <dl>
                             <div><dt>{c.paperFacts.journal}</dt><dd lang="en">Control Engineering and Applied Informatics (CEAI)</dd></div>
