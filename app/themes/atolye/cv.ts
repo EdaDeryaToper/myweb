@@ -140,7 +140,7 @@ export const PROJECTS: { id: ProjectId; title: Text; when: Text; where?: Text; t
     },
 ]
 
-export const PAPER_FACTS = { doi: '10.61416/ceai.v28i1.9592', thesis: '889906' }
+export const PAPER_FACTS = { issue: { tr: '2026, cilt 28, sayı 1', en: '2026, volume 28, no. 1' }, doi: '10.61416/ceai.v28i1.9592', thesis: '889906' }
 
 // Referanslar bölümü çıkarılmış kopya
 export const CV_FILE = '/cv/eda-derya-toper-cv.pdf'

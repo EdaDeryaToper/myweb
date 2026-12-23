@@ -65,8 +65,8 @@ function Bench({ route }: { route: Route }) {
                     {home && <p className="at-role" lang="en">{c.role}</p>}
                     {lead && <p className="at-lead">{lead}</p>}
                 </div>
-                {/* Projeler ve iletişim sayfalarında kol sayfanın içinde durur */}
-                {route !== '/projects' && route !== '/contact' && (
+                {/* Projeler, yayınlar ve iletişim sayfalarında kol sayfanın içinde durur */}
+                {route !== '/projects' && route !== '/publications' && route !== '/contact' && (
                     <div className="at-stage">
                         <Arm target={TARGETS[route]} detailed={home} copy={c.arm} />
                     </div>
