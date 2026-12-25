@@ -21,9 +21,8 @@ export const copy = {
         skillsLead: 'Pembe noktalı bir teknolojiyi seç, nerede kullandığımı gör.',
         readPaper: 'Yayına git',
         allPosts: 'Bütün yazılar',
-        postsError: 'Yazılar şu an yüklenemiyor. Biraz sonra yeniden dene.',
-        noPosts: 'Bu dilde henüz yazı yok.',
-        loading: 'Yükleniyor',
+        postsTitle: 'Nasıl çalışıyor?',
+        howPost: 'Nasıl çalıştığını oku',
         authors: 'Yazarlar',
         progress: 'Okunan',
         copyAbstract: 'Özeti kopyala',
@@ -75,9 +74,8 @@ export const copy = {
         skillsLead: 'Pick a technology with a pink dot to see where I used it.',
         readPaper: 'See the publication',
         allPosts: 'All posts',
-        postsError: 'Posts can’t be loaded right now. Please try again shortly.',
-        noPosts: 'No posts in this language yet.',
-        loading: 'Loading',
+        postsTitle: 'How does it work?',
+        howPost: 'Read how it works (in Turkish)',
         authors: 'Authors',
         progress: 'Read',
         copyAbstract: 'Copy abstract',
@@ -115,8 +113,7 @@ export const copy = {
 
 export type Route = keyof typeof copy.tr.nav
 export const ROUTES = Object.keys(copy.tr.nav) as Route[]
-// Yazılar menüde yer almaz; eski bağlantılar açılmaya devam eder.
-export const NAV = ROUTES.filter(r => r !== '/blog')
+export const NAV = ROUTES
 
 // Her sayfada kürenin durduğu yer; sayfa değişince kol oraya uzanır.
 export const TARGETS: Record<Route, Point> = {

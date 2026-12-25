@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase, Post } from '../lib/supabase'
+import { LOCAL_AS_POSTS } from '../posts/list'
 import { useLanguage } from '../context/LanguageContext'
 import { translations } from '../translations'
 import { ThemeView } from '../themes/theme'
@@ -11,8 +12,8 @@ import AtolyeBlog from '../themes/atolye/Blog'
 function NeonBlogPage() {
     const { language } = useLanguage()
     const t = translations[language]
-    const [posts, setPosts] = useState<Post[]>([])
-    const [loading, setLoading] = useState(true)
+    // Site içindeki yazılar hemen görünür; veritabanındakiler gelince arkasına eklenir
+    const [posts, setPosts] = useState<Post[]>(LOCAL_AS_POSTS)
 
     useEffect(() => {
         supabase
@@ -22,8 +23,7 @@ function NeonBlogPage() {
             .eq('language', language)
             .order('published_at', { ascending: false })
             .then(({ data }) => {
-                setPosts((data as Post[]) || [])
-                setLoading(false)
+                setPosts([...LOCAL_AS_POSTS, ...((data as Post[]) || [])])
             })
     }, [language])
 
@@ -42,21 +42,14 @@ function NeonBlogPage() {
                 <div className="mt-6 h-px w-full" style={{ background: 'linear-gradient(to right, var(--neon-cyan), transparent)' }} />
             </div>
 
-            {loading && (
-                <div className="flex items-center gap-3 py-12">
-                    <div className="w-2 h-2 rounded-full bg-[#01cdfe] animate-ping" />
-                    <span className="font-mono text-xs text-[#01cdfe]/60 tracking-widest">LOADING...</span>
-                </div>
-            )}
-
-            {!loading && posts.length === 0 && (
+            {posts.length === 0 && (
                 <div className="border border-[#01cdfe]/20 p-12 text-center">
                     <span className="material-symbols-outlined text-4xl text-[#01cdfe]/40 block mb-4">terminal</span>
                     <p className="font-mono text-gray-500 text-sm">{t.blog.empty}</p>
                 </div>
             )}
 
-            {!loading && posts.length > 0 && (
+            {posts.length > 0 && (
                 <div className="space-y-6">
                     {posts.map((post, index) => (
                         <Link key={post.id} href={`/blog/${post.slug}`} className="block">

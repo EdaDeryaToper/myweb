@@ -4,6 +4,7 @@ import './globals.css'
 import './themes/switch.css'
 import './themes/atolye/atolye.css'
 import AppShell from './components/AppShell'
+import { pageMeta } from './lib/meta'
 import { DEFAULT_THEME, THEME_SCRIPT } from './themes/config'
 import { LanguageProvider } from './context/LanguageContext'
 import { Analytics } from "@vercel/analytics/next"
@@ -20,13 +21,10 @@ const literata = Literata({ subsets: ['latin', 'latin-ext'], style: ['normal', '
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-jetbrains', preload: false })
 
 export const metadata: Metadata = {
-    title: 'EDA DERYA TOPER',
-    description: 'Full Stack Developer - Web Architectures & Modern Solutions',
-    authors: [{ name: 'Eda Derya Toper' }],
+    metadataBase: new URL('https://www.edaderyatoper.com'),
     // Sekme ikonları app/icon1.svg, icon2.png ve apple-icon.png dosyalarından otomatik gelir
-    openGraph: {
-        images: ['/icon.png'],
-    },
+    ...pageMeta('/', 'Eda Derya Toper | Yazılım, robotik ve elektronik', 'Eda Derya Toper, elektronik kökenli yazılım uzmanı. Projeleri, VR ile robot kol çalışması, makalesi ve teknik yazıları.'),
+    authors: [{ name: 'Eda Derya Toper' }],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -48,22 +46,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify({
                     "@context": "https://schema.org",
-                    "@type": "Person",
-                    "name": "Eda Derya Toper",
-                    "url": "https://www.edaderyatoper.com",
-                    "jobTitle": "Software Specialist",
-                    "address": {
-                        "@type": "PostalAddress",
-                        "addressLocality": "Ankara",
-                        "addressCountry": "TR"
-                    },
-                    "sameAs": [
-                        "https://github.com/edaderyatoper",
-                        "https://linkedin.com/in/eda-derya-toper",
-                        "https://www.researchgate.net/profile/Eda-Toper",
-                        "https://www.researchgate.net/publication/403203305_Virtual_Reality-Based_Control_and_Simulation_of_a_Real_Robotic_Arm",
-                        "https://avesis.istanbul.edu.tr/yayin/ab86e5b2-46dd-4655-b764-5675e3c04980/virtual-reality-based-control-and-simulation-of-a-real-robotic-arm",
-                        "https://scholar.google.com/citations?user=rDU7kuUAAAAJ"
+                    "@graph": [
+                        { "@type": "WebSite", "name": "Eda Derya Toper", "url": "https://www.edaderyatoper.com/" },
+                        {
+                            "@type": "Person",
+                            "@id": "https://www.edaderyatoper.com/#eda",
+                            "name": "Eda Derya Toper",
+                            "url": "https://www.edaderyatoper.com/",
+                            "jobTitle": "Yazılım Uzmanı",
+                            "knowsAbout": ["Yazılım geliştirme", ".NET", "Apache Kafka", "Robotik", "Elektronik", "Sanal gerçeklik"],
+                            "address": { "@type": "PostalAddress", "addressLocality": "Ankara", "addressCountry": "TR" },
+                            "sameAs": [
+                                "https://www.linkedin.com/in/eda-derya-toper/",
+                                "https://github.com/EdaDeryaToper",
+                                "https://x.com/ToperEda",
+                                "https://medium.com/@edaderyatoper",
+                                "https://www.youtube.com/@edatoper9532",
+                                "https://www.researchgate.net/profile/Eda-Toper",
+                                "https://scholar.google.com/citations?user=rDU7kuUAAAAJ"
+                            ]
+                        }
                     ]
                 })
             }}

@@ -120,7 +120,7 @@ export const PROJECTS: { id: ProjectId; title: Text; when: Text; where?: Text; t
     {
         id: 'ocr', when: both('2020 – 2022'),
         title: { tr: 'Etiket okuyan sistem', en: 'Label reading system' },
-        text: { tr: 'Komponentlerin üzerindeki etiketleri okuyan sistem. Görüntü işleme etiketi bulup okunur hâle getirir, OCR üzerindeki yazıyı metne çevirir.', en: 'A system that reads the labels on components. Image processing finds the label and makes it readable, then OCR turns the writing on it into text.' },
+        text: { tr: 'Komponent etiketlerindeki üretim no, stok no gibi bilgileri alan sistem. Farklı barkodları birlikte okur; silinmiş, kirlenmiş ya da yırtılmış yerlerde OCR ile yazıya başvurur.', en: 'A system that takes production numbers, stock numbers and similar details from component labels. It reads different barcodes together and turns to the printed text with OCR where a label is faded, dirty or torn.' },
         how: { tr: 'Kamerayı bir komponentin üstüne sürükle, etiketini okusun.', en: 'Drag the camera onto a component and it will read the label.' },
         tech: 'C#, Python, OCR',
     },

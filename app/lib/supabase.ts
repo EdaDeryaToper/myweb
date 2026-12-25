@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+// Ayar yoksa site yine açılır: sorgular hata döndürür, site içindeki yazılar görünür
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ayar-yok.invalid'
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'ayar-yok'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 

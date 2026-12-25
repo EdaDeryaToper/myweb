@@ -5,8 +5,14 @@ import Link from 'next/link'
 import { useLanguage } from '../../context/LanguageContext'
 import Arm from './Arm'
 import { copy, TARGETS } from './copy'
-import { PROJECTS } from './cv'
+import { PROJECTS, type ProjectId } from './cv'
 import Simulation from './Simulation'
+
+// Projenin nasıl çalıştığını anlatan yazı (app/posts)
+const POSTS: Record<ProjectId, string> = {
+    workflow: 'kod-yazmadan-is-akisi', kafka: 'kafka-yeniden-deneme-ve-dlq', arm: 'vr-ile-robot-kol-kontrolu',
+    ocr: 'barkodlu-etiket-okuma', draw: 'resim-cizen-robot', track: 'hedef-takip-eden-robot',
+}
 
 export default function AtolyeProjects() {
     const { language } = useLanguage()
@@ -24,7 +30,10 @@ export default function AtolyeProjects() {
                         <p>{p.text[language]}</p>
                         <p className="at-how">{p.how[language]}</p>
                         <p className="at-meta">{p.tech}</p>
-                        {p.id === 'arm' && <Link href="/publications" className="at-button">{c.readPaper}</Link>}
+                        <div className="at-actions">
+                            <Link href={`/blog/${POSTS[p.id]}`} className="at-button">{c.howPost}</Link>
+                            {p.id === 'arm' && <Link href="/publications" className="at-button">{c.readPaper}</Link>}
+                        </div>
                     </div>
                 </article>
             ))}

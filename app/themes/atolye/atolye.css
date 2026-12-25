@@ -234,14 +234,17 @@
 .at-button-main { background: var(--at-pink); border-color: var(--at-pink); color: #fff; }
 .at-button-main:hover { background: #8a1550; border-color: #8a1550; }
 .at-meta { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 15px; color: var(--at-soft); }
-.at-note { font-size: 20px; color: var(--at-soft); }
 
 /* ── Yazı listesi ── */
-.at-posts li + li { border-top: 1.5px solid var(--at-line); }
-.at-posts a { display: grid; gap: 10px; padding: 32px 0; }
-.at-posts h3 { max-width: 26ch; font: 500 clamp(26px, 3.1vw, 42px)/1.12 var(--font-funnel-display), sans-serif; letter-spacing: -0.025em; }
+.at-posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(24px, 3.5vw, 52px); }
+.at-posts a { display: grid; gap: 10px; }
+.at-posts img { width: 100%; height: auto; margin-bottom: 8px; border-radius: 10px; }
+.at-posts h3 { max-width: 26ch; font: 600 clamp(24px, 2.3vw, 32px)/1.15 var(--font-funnel-display), sans-serif; letter-spacing: -0.025em; text-wrap: balance; }
 .at-posts a:hover h3 { color: var(--at-link); }
-.at-posts p { max-width: 62ch; font: 18px/1.6 var(--font-literata), Georgia, serif; color: var(--at-soft); }
+.at-posts p { max-width: 54ch; font: 18px/1.6 var(--font-literata), Georgia, serif; color: var(--at-soft); }
+.at-home-posts { padding-block: clamp(56px, 7vw, 104px); }
+.at-home-posts header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; margin-bottom: 32px; }
+.at-home-posts h2 { font: 600 clamp(32px, 3.9vw, 54px)/1.05 var(--font-funnel-display), sans-serif; letter-spacing: -0.03em; }
 
 /* ── Yayın ── */
 .at-paper > header { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px clamp(32px, 4vw, 64px); align-items: center; }
@@ -341,7 +344,9 @@
 [data-theme='atolye'] .blog-content table { display: block; overflow-x: auto; font: 16px/1.5 var(--font-funnel-sans), sans-serif; }
 [data-theme='atolye'] .blog-content th { font: 600 16px/1.4 var(--font-funnel-sans), sans-serif; letter-spacing: 0; text-transform: none; color: var(--at-ink); border-color: var(--at-ink); }
 [data-theme='atolye'] .blog-content td { color: var(--at-ink); border-color: var(--at-line); }
-[data-theme='atolye'] .blog-content img { border: 0; border-radius: 4px; }
+[data-theme='atolye'] .blog-content img { border: 0; border-radius: 4px; margin: 0; }
+[data-theme='atolye'] .blog-content figure { margin: 2em 0; }
+[data-theme='atolye'] .blog-content figcaption { margin-top: 10px; font: 16px/1.5 var(--font-funnel-sans), sans-serif; color: var(--at-soft); }
 
 /* Kod renkleri: --at-paper üstünde hepsi en az 4.5:1 */
 [data-theme='atolye'] .hljs { color: var(--at-ink); }
@@ -434,7 +439,7 @@
   .at-stack li > div::before { top: 4px; }
   .at-stack b { font-size: 19px; }
   .at-stack div span { display: block; font-size: 14px; line-height: 1.35; }
-  .at-home-projects ul { grid-template-columns: minmax(0, 1fr); }
+  .at-home-projects ul, .at-posts { grid-template-columns: minmax(0, 1fr); }
   .at-sim-draw canvas { height: 350px; }
   .at-home-projects canvas { height: 320px; }
   .at-home-roles li { grid-template-columns: minmax(0, 1fr); }

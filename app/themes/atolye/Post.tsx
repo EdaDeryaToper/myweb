@@ -37,7 +37,8 @@ function ReadingArm({ progress, label }: { progress: number; label: string }) {
     )
 }
 
-export default function AtolyePost({ post }: { post: Post }) {
+/** Yazının çerçevesi: başlık, kapak, içindekiler ve ilerleme. `ready` değişince başlıklar yeniden okunur. */
+export function AtolyePostFrame({ post, ready, children }: { post: Post; ready: unknown; children: React.ReactNode }) {
     const { language } = useLanguage()
     const t = translations[language]
     const c = copy[language]
@@ -46,17 +47,9 @@ export default function AtolyePost({ post }: { post: Post }) {
     const [current, setCurrent] = useState('')
     const [progress, setProgress] = useState(0)
 
-    const editor = useEditor({
-        immediatelyRender: false,
-        editable: false,
-        extensions: [StarterKit.configure({ codeBlock: false }), CodeBlockLowlight.configure({ lowlight })],
-        content: post.content as object || null,
-        editorProps: { attributes: { class: 'blog-content' } },
-    })
-
     // İçerik çizilince başlıklara id verilir, içindekiler ve ilerleme bağlanır
     useEffect(() => {
-        if (!editor) return
+        if (!ready) return
         let nodes: HTMLElement[] = []
         const onScroll = () => {
             const el = body.current
@@ -78,7 +71,7 @@ export default function AtolyePost({ post }: { post: Post }) {
         })
         window.addEventListener('scroll', onScroll, { passive: true })
         return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll) }
-    }, [editor])
+    }, [ready])
 
     return (
         <>
@@ -97,7 +90,7 @@ export default function AtolyePost({ post }: { post: Post }) {
                     </header>
                     {/* eslint-disable-next-line @next/next/no-img-element -- kapak adresi yönetim panelinden serbest girilir */}
                     {post.cover_image_url && <img className="at-cover" src={post.cover_image_url} alt={post.cover_image_alt || ''} />}
-                    <div ref={body}><EditorContent editor={editor} /></div>
+                    <div ref={body}>{children}</div>
                     <Link href="/blog" className="at-button" lang={language}>{c.allPosts}</Link>
                 </article>
                 <aside>
@@ -120,4 +113,15 @@ export default function AtolyePost({ post }: { post: Post }) {
             </div>
         </>
     )
+}
+
+export default function AtolyePost({ post }: { post: Post }) {
+    const editor = useEditor({
+        immediatelyRender: false,
+        editable: false,
+        extensions: [StarterKit.configure({ codeBlock: false }), CodeBlockLowlight.configure({ lowlight })],
+        content: post.content as object || null,
+        editorProps: { attributes: { class: 'blog-content' } },
+    })
+    return <AtolyePostFrame post={post} ready={editor}><EditorContent editor={editor} /></AtolyePostFrame>
 }

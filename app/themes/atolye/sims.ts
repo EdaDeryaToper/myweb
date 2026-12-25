@@ -499,8 +499,11 @@ export class Reader implements Sim {
         else { c.fillStyle = '#7f8987'; for (const y of [-12, 6]) for (const x of [-W / 2 - 11, W / 2 - 2]) c.fillRect(x, y, 13, 6) }
         c.fillStyle = 'rgba(31,26,38,.18)'; body(5)
         c.fillStyle = ['#2b2433', '#0d6562', '#3d4a63'][p.kind]; body(0)
-        c.fillStyle = '#fbfaf4'; box(c, -43, -15, 86, 30, 3); c.fill()
-        this.mono(c, 16); c.fillStyle = INK; c.textAlign = 'center'; c.fillText(p.text, 0, 1)
+        c.fillStyle = '#fbfaf4'; box(c, -46, -22, 92, 44, 3); c.fill()
+        // Etiketteki barkod: çizgi kalınlıkları metinden türetilir, süs amaçlıdır.
+        c.fillStyle = INK
+        for (let i = 0, x = -39; x < 37; i++) { const w = 1 + (p.text.charCodeAt(i % p.text.length) * (i + 3)) % 3; c.fillRect(x, -17, w, 16); x += w + 1 + (i * 5 + p.text.length) % 3 }
+        this.mono(c, 16); c.textAlign = 'center'; c.fillText(p.text, 0, 11)
         c.restore()
         if (p.read) {
             const x = p.x + 52 * k, y = p.y - 34 * k

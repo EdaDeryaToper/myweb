@@ -13,6 +13,7 @@ const navItems = [
     { path: '/',         label: 'home',     icon: 'home' },
     { path: '/projects', label: 'projects', icon: 'folder_open' },
     { path: '/skills',   label: 'skills',   icon: 'bolt' },
+    { path: '/blog',     label: 'blog',     icon: 'article' },
     { path: '/publications',  label: 'publications', icon: 'menu_book' },
     { path: '/contact',  label: 'contact',  icon: 'send' },
 ]

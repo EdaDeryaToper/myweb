@@ -67,7 +67,7 @@ export const translations = {
         blog: {
             sysTag: "SYS://TEKNİK_YAZILAR",
             title: "TEKNİK\nYAZILAR",
-            subtitle: "Yazılım mimarisi, web teknolojileri ve modern geliştirme pratikleri üzerine notlar.",
+            subtitle: "Robotik, elektronik ve yazılım üzerine kısa, çizimli yazılar.",
             empty: "// henüz yazı yok",
             readingTime: "dk okuma",
             readMore: "Devamını oku",
@@ -170,7 +170,7 @@ export const translations = {
         blog: {
             sysTag: "SYS://TECHNICAL_POSTS",
             title: "TECHNICAL\nWRITINGS",
-            subtitle: "Notes on software architecture, web technologies and modern development practices.",
+            subtitle: "Short illustrated notes on robotics, electronics and software. The posts are in Turkish.",
             empty: "// no posts yet",
             readingTime: "min read",
             readMore: "Read more",

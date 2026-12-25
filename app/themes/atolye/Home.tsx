@@ -5,6 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '../../context/LanguageContext'
 import { PUBLICATION } from '../../publications/data'
+import { LOCAL_AS_POSTS } from '../../posts/list'
+import { PostList } from './Blog'
 import { copy } from './copy'
 import { PAPER_FACTS, PROJECTS, ROLES } from './cv'
 import Simulation, { type SimId } from './Simulation'
@@ -55,6 +57,14 @@ export default function AtolyeHome() {
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <section className="at-wrap at-home-posts">
+                <header>
+                    <h2>{c.postsTitle}</h2>
+                    <Link href="/blog" className="at-button">{c.allPosts}</Link>
+                </header>
+                <PostList posts={LOCAL_AS_POSTS.slice(0, 4)} />
             </section>
 
             <section className="at-wrap at-home-roles">

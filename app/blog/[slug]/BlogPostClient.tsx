@@ -10,7 +10,7 @@ import { Post } from '../../lib/supabase'
 import { useLanguage } from '../../context/LanguageContext'
 import { translations } from '../../translations'
 import { ThemeView } from '../../themes/theme'
-import AtolyePost from '../../themes/atolye/Post'
+import AtolyePost, { AtolyePostFrame } from '../../themes/atolye/Post'
 
 const lowlight = createLowlight(common)
 
@@ -45,35 +45,11 @@ function injectHeadingIds(tocItems: TocItem[]) {
     })
 }
 
-function NeonPost({ post }: { post: Post }) {
+function NeonPostFrame({ post, tocItems, children }: { post: Post; tocItems: TocItem[]; children: React.ReactNode }) {
     const { language } = useLanguage()
     const t = translations[language]
     const [readProgress, setReadProgress] = useState(0)
     const [activeHeading, setActiveHeading] = useState('')
-
-    const tocItems = useMemo(() => extractToc(post.content), [post.content])
-
-    // Readonly Tiptap editörü — generateHTML yerine bu kullanılıyor
-    // Böylece CodeBlockLowlight highlight sınıflarını düzgün render eder
-    const editor = useEditor({
-        immediatelyRender: false,
-        editable: false,
-        extensions: [
-            StarterKit.configure({ codeBlock: false }),
-            CodeBlockLowlight.configure({ lowlight }),
-        ],
-        content: post.content as object || null,
-        editorProps: {
-            attributes: { class: 'blog-content' },
-        },
-    })
-
-    // Başlıklara id enjeksiyonu — editör render tamamlanınca çalış
-    useEffect(() => {
-        if (!editor) return
-        const timer = setTimeout(() => injectHeadingIds(tocItems), 150)
-        return () => clearTimeout(timer)
-    }, [editor, tocItems])
 
     // Okuma ilerlemesi
     useEffect(() => {
@@ -190,8 +166,7 @@ function NeonPost({ post }: { post: Post }) {
                             </div>
                         </header>
 
-                        {/* İçerik — readonly Tiptap editörü */}
-                        <EditorContent editor={editor} />
+                        {children}
 
                         {/* Footer */}
                         <div className="mt-16 pt-8 border-t border-white/10 flex items-center justify-between">
@@ -265,6 +240,44 @@ function NeonPost({ post }: { post: Post }) {
                 </div>
             </div>
         </>
+    )
+}
+
+function NeonPost({ post }: { post: Post }) {
+    const tocItems = useMemo(() => extractToc(post.content), [post.content])
+
+    // Readonly Tiptap editörü — generateHTML yerine bu kullanılıyor
+    // Böylece CodeBlockLowlight highlight sınıflarını düzgün render eder
+    const editor = useEditor({
+        immediatelyRender: false,
+        editable: false,
+        extensions: [
+            StarterKit.configure({ codeBlock: false }),
+            CodeBlockLowlight.configure({ lowlight }),
+        ],
+        content: post.content as object || null,
+        editorProps: {
+            attributes: { class: 'blog-content' },
+        },
+    })
+
+    // Başlıklara id enjeksiyonu — editör render tamamlanınca çalış
+    useEffect(() => {
+        if (!editor) return
+        const timer = setTimeout(() => injectHeadingIds(tocItems), 150)
+        return () => clearTimeout(timer)
+    }, [editor, tocItems])
+
+    return <NeonPostFrame post={post} tocItems={tocItems}><EditorContent editor={editor} /></NeonPostFrame>
+}
+
+/** Site içinde duran yazılar: metin sunucuda hazır gelir (app/posts). */
+export function LocalPostClient({ post, toc, neon, atolye }: { post: Post; toc: TocItem[]; neon: React.ReactNode; atolye: React.ReactNode }) {
+    return (
+        <ThemeView
+            neon={<NeonPostFrame post={post} tocItems={toc}>{neon}</NeonPostFrame>}
+            atolye={<AtolyePostFrame post={post} ready={post.slug}>{atolye}</AtolyePostFrame>}
+        />
     )
 }
 

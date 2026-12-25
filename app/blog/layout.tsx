@@ -1,10 +1,7 @@
-/*import type { Metadata } from 'next'
+import { pageMeta } from '../lib/meta'
 
-export const metadata: Metadata = {
-    title: 'Teknik Yazılar | Eda Derya Toper',
-    description: 'Eda Derya Toper tarafından yazılmış yazılım, web teknolojileri ve yazılım mimarisi üzerine teknik yazılar.',
-}*/
+export const metadata = pageMeta('/blog', 'Yazılar | Eda Derya Toper', 'Robotik, elektronik ve yazılım üzerine kısa, çizimli yazılar: robot kol, Kafka, OCR, LED devresi.')
 
-export default function BlogLayout({ children }: { children: React.ReactNode }) {
-    return <>{children}</>
+export default function Layout({ children }: { children: React.ReactNode }) {
+    return children
 }
